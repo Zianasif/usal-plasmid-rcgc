@@ -1,0 +1,33 @@
+accession,order,genus,species,size_bp,ptu,host_range,n_rcgc,rcgc_bp,n_bgc,rcgc_rules
+NC_007974.2,Burkholderiales,Cupriavidus,Cupriavidus metallidurans,2580084,,,8,188272,5,2-Hydroxypentadienoate;3-Oxoadipate;Benzoate;Catechol_ortho;Glutamate_dehydrogenase;Glutaminase;Protocatechuate_ortho;Vanillate
+NC_011857.1,Spirochaetales,Borreliella,Borreliella garinii,36709,,,0,0,0,
+NC_011892.1,Rhizobiales,Methylobacterium,Methylobacterium nodulans,487734,,,1,20894,0,Catechol_ortho
+NC_013350.1,Bacillales,Staphylococcus,Staphylococcus aureus,2241,,,0,0,0,
+NC_014838.1,Enterobacterales,Pantoea,Pantoea sp. At-9b,793953,,,4,93743,3,Glutamate_dehydrogenase;Glutaminase;Nicotinate;Vanillate
+NC_016113.1,Streptomycetales,Streptomyces,Streptomyces cattleya,1809491,,,5,130774,16,Glutaminase;Threonate_Erythronate;Trehalose_trehalase;Xanthine
+NC_016821.2,Lactobacillales,Leuconostoc,Leuconostoc mesenteroides,24548,,,0,0,0,
+NC_017585.1,Streptomycetales,Streptomyces,Streptomyces cattleya,1812548,,,5,131280,15,Glutaminase;Threonate_Erythronate;Trehalose_trehalase;Xanthine
+NC_017797.1,Spirochaetales,Borrelia,Borrelia crocidurae,23530,,,0,0,0,
+NC_021506.1,Pseudomonadales,Pseudomonas,Pseudomonas resinovorans,198965,PTU-Pse4,II,2,46779,0,2-Hydroxypentadienoate;Anthranilate;Protocatechuate_para;Vanillate
+NC_022344.1,Pseudomonadales,Pseudomonas,Pseudomonas aeruginosa,500839,,,0,0,0,
+NC_024990.1,Lactobacillales,Tetragenococcus,Tetragenococcus halophilus,27115,,,0,0,0,
+NZ_CP006880.1,Rhizobiales,Rhizobium,Rhizobium gallicum,2466951,,,5,159100,4,3-Oxoadipate;Catechol_ortho;Inositol;L-Proline;Protocatechuate_ortho;Threonate_Erythronate
+NZ_CP008790.1,Enterobacterales,Klebsiella,Klebsiella oxytoca,193725,PTU-C,V,0,0,0,
+NZ_CP009975.1,Pseudomonadales,Pseudomonas,Pseudomonas putida,583900,,,2,79115,0,2-Hydroxypentadienoate;Phenylacetate;Protocatechuate_para
+NZ_CP011350.1,Bacillales,Bacillus,Bacillus thuringiensis,761374,,,0,0,2,
+NZ_CP012688.1,Burkholderiales,Ralstonia,Ralstonia solanacearum,1999545,PTU-Bur3,I,6,137667,6,Glutaminase;Glutamine_synthetase;Phenylacetate;Sucrose_hydrolase;Threonate_Erythronate;Vanillate
+NZ_CP012748.1,Burkholderiales,Paraburkholderia,Paraburkholderia caribensis,2555069,,,8,197693,3,Nicotinate;Protocatechuate_para;Threonate_Erythronate;Trehalose_trehalase;Vanillate;Xanthine
+NZ_CP013423.1,Burkholderiales,Burkholderia,Burkholderia sp. MSMB0852,69213,,,0,0,0,
+NZ_CP013551.1,Rhizobiales,Rhizobium,Rhizobium phaseoli,990934,PTU-Rhi4,II,4,142811,1,3-Oxoadipate;D-Lysine_aminoadipate;L-Proline;Threonate_Erythronate;Tyramine_Dopamine
+NZ_CP013995.1,Lactobacillales,Enterococcus,Enterococcus faecium,381524,PTU-Lab18,II,1,45195,0,Sucrose_hydrolase;Sucrose_phosphorylase
+NZ_CP014350.1,Spirochaetales,Borrelia,Borrelia hermsii,182863,,,0,0,0,
+NZ_CP014809.1,Spirochaetales,Borrelia,Borrelia hermsii,184547,,,0,0,0,
+NZ_CP017105.1,Rhizobiales,Rhizobium,Rhizobium gallicum,2388366,,,5,134041,4,3-Oxoadipate;L-Proline;Protocatechuate_ortho;Threonate_Erythronate
+NZ_CP019463.1,Streptomycetales,Streptomyces,Streptomyces autolyticus,15586,PTU-Str1,I,0,0,1,
+NZ_CP019989.1,Lactobacillales,Enterococcus,Enterococcus faecium,287502,,,0,0,0,
+NZ_CP021119.1,Streptomycetales,Streptomyces,Streptomyces sp. CLI2509,144028,,,0,0,0,
+NZ_CP021429.1,Pseudomonadales,Acinetobacter,Acinetobacter pittii,112604,,,0,0,0,
+NZ_CP022021.1,Bacillales,Listeria,Listeria monocytogenes,152337,PTU-Bac29,I,0,0,0,
+NZ_CP022446.1,Bacillales,Bacillus,Bacillus cereus,715614,PTU-Bac39,II,1,23970,3,LysArgOrn_decarboxylase
+NZ_LN824136.1,Enterobacterales,Klebsiella,Klebsiella pneumoniae,34604,PTU-N3,III,0,0,0,
+NZ_LN868944.1,Enterobacterales,Salmonella,Salmonella enterica,727905,,,3,75515,0,GABA_AMV;Glutamate_synthase;Glutarate_dioxygenase;Threonate_Erythronate

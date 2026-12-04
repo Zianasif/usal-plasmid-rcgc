@@ -1,0 +1,34 @@
+# Large data and tool outputs live outside the repo, under /home/zian/usal-plasmids/.
+# Nothing big belongs here: this folder is OneDrive-synced.
+# See docs/PROVENANCE.md for how to re-fetch everything.
+
+# bulk data, were it ever copied in by accident
+*.zip
+*.tar.gz
+*.tar.xz
+*.fasta
+*.fa
+*.gbk
+*.gbff
+*.hmm
+
+# rhizoSMASH / antiSMASH run outputs
+work/
+rhizo/
+**/regions.js
+**/*.region*.gbk
+
+# logs
+logs/
+*.log
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# editors / OS
+.DS_Store
+Thumbs.db
+*~
+.~lock.*
