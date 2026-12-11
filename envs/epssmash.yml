@@ -1,0 +1,20 @@
+# epsSMASH 2.0.0beta (phase 2, Q7). Conda part = epsSMASH's own epssmash/config/config.yaml,
+# built with scripts/install_env.sh on 2026-12-11 (61 packages, 318 MB). Then, from local
+# source tarballs (docs/PROVENANCE.md section 5, checksums there):
+#   pip install raw/epssmash_src/unpacked/antismash-c4c487f      # the commit epsSMASH pins
+#   pip install --no-deps raw/epssmash_src/unpacked/epsSMASH-main
+# --no-deps because epsSMASH's pyproject names antiSMASH as a git URL, which would clone.
+# The pinned antiSMASH reports itself as 8.dev0; pip check: no broken requirements.
+name: epssmash
+channels: [conda-forge, bioconda]
+dependencies:
+  - hmmer2=2.3.2
+  - hmmer=3.4
+  - diamond=2.1.10
+  - fasttree=2.1.11
+  - prodigal=2.6.3
+  - blast=2.5.0
+  - muscle=5.1
+  - glimmerhmm=3.0.4
+  - python=3.11.10
+  - pip

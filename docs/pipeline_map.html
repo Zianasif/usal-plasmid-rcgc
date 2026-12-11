@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plasmid pipeline map</title>
+<meta name="claude:search" content="A one-page map of a plasmid genomics pipeline, drawn as a vertical route of stations from raw plasmid sequences through annotation, cluster detection, validation, statistics and an audit to the findings. Each station shows its tool, its key counts and a badge saying how that step was verified. Ends with the findings grouped by strength and a ladder of confidence levels. A workflow diagram, flowchart or methods overview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap">
+<style>
+/* VOICE work: a methods figure for a co-author, exact and calm
+   IDEA a scientific plate: the pipeline as one route of numbered stations, like a methods figure
+   PICTURE the route itself, top to bottom, splitting where tools run side by side, every station badged by how it was checked
+   COLOUR white ground, ink #10131a, prussian = verified, carmine = not yet a result or dropped
+   TYPE Literata 700 display + Literata text
+   LAYOUT title and legend across the top, the route full width beneath; lanes side by side on laptop, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--mute:light-dark(#5a6070,#9aa1b2);--rule:light-dark(#d9dce3,#2a2f3a);--pr:light-dark(#0b4f8a,#79b0ea);--prs:light-dark(#e8f0f9,#142236);--cm:light-dark(#c1121f,#ff7a7a);--cms:light-dark(#fbeaeb,#2e1517);--card:light-dark(#ffffff,#141821)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:24ch}
+h2{font-weight:700;font-size:22px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-weight:600;font-size:17px;margin:0 0 4px}
+p{margin:0 0 10px}
+.lede{font-size:17px;max-width:68ch;color:var(--ink)}
+.top{border-bottom:1px solid var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;line-height:1.3;color:var(--ink)}
+.badge i{flex:none;width:13px;height:13px;border-radius:50%;display:inline-block}
+.a i{background:var(--pr)}
+.b i{border:3px solid var(--pr)}
+.c i{border:2px solid var(--mute)}
+.d i{border:2px dashed var(--cm)}
+.route{position:relative;list-style:none;margin:0;padding:0}
+.route::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:3px;background:var(--pr);border-radius:2px}
+.st{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px;padding-bottom:30px}
+.st:last-child{padding-bottom:0}
+.node{width:44px;height:44px;border-radius:50%;background:var(--pr);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:18px;position:relative;z-index:1}
+.node.end{background:var(--bg);color:var(--pr);border:3px solid var(--pr)}
+.tool{color:var(--mute);font-size:14.5px;margin-bottom:8px}
+.q{font-style:italic;margin-bottom:10px}
+.nums{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0 10px}
+.n{display:flex;flex-direction:column}
+.n b{font-size:24px;font-weight:700;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.n span{font-size:13.5px;color:var(--mute);max-width:22ch}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px;position:relative}
+.lane{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--pr);border-radius:6px;padding:12px 14px}
+.lane.run{border-top:3px dashed var(--cm);background:var(--cms)}
+.lane .n b{font-size:20px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.flag{font-size:14px;margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--cm);background:var(--cms)}
+.ok{font-size:14px;margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--pr);background:var(--prs)}
+.sec{border-top:1px solid var(--rule)}
+.find{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin-top:14px}
+.fr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.pill{font-size:13px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.s1{background:var(--pr);color:var(--bg)}
+.s2{border:1.5px solid var(--pr);color:var(--pr)}
+.s3{border:1.5px solid var(--mute);color:var(--mute)}
+.s4{background:var(--cm);color:var(--bg)}
+.fr p{margin:0}
+.fr .k{grid-column:2;font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);border-bottom:1.5px solid var(--ink);padding:8px 10px 8px 0}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.dots{white-space:nowrap;letter-spacing:2px;color:var(--pr);font-size:15px}
+.dots em{font-style:normal;color:var(--rule)}
+.gaps{columns:2;column-gap:32px;margin:10px 0 0;padding-left:20px}
+.gaps li{break-inside:avoid;margin-bottom:8px}
+@media(max-width:860px){.lanes{grid-template-columns:minmax(0,1fr)}.find{grid-template-columns:minmax(0,1fr)}.gaps{columns:1}}
+@media(max-width:600px){.st{grid-template-columns:34px minmax(0,1fr);gap:12px}.node{width:34px;height:34px;font-size:15px}.route::before{left:16px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>The counts are solid; the uncertainty is in what the tools predict</h1>
+<p class="lede">How 9,183 plasmid sequences become findings, one station at a time. Each step carries a badge saying how it was checked on 11 December 2026. Stage numbers match <code>docs/PIPELINE.md</code>.</p>
+<div class="legend">
+<span class="badge a"><i></i>Recounted from the raw tool output today</span>
+<span class="badge b"><i></i>Analysis code re-run today, output identical</span>
+<span class="badge c"><i></i>Earlier run, checked against its own log</span>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<ol class="route">
+
+<li class="st"><div class="node">0</div><div>
+<h2>Inputs</h2>
+<div class="tool">Zenodo record 7816421 (Zaki's 2023 data) · File S1/S2 · Redondo-Salvo 2020 plasmid lineages</div>
+<div class="nums">
+<div class="n"><b>9,183</b><span>plasmid sequences, 917.4 Mb</span></div>
+<div class="n"><b>1,560</b><span>2023 antiSMASH BGCs, on 1,029 plasmids</span></div>
+<div class="n"><b>39%</b><span>with a lineage (PTU) label</span></div>
+</div>
+<span class="badge a"><i></i>Recounted today: 9,183 plasmids, 917.4 Mb, every BGC count matches File S2</span>
+</div></li>
+
+<li class="st"><div class="node">1</div><div>
+<h2>Annotate: find the genes</h2>
+<div class="tool">Prokka 1.14.6, the annotator the 2023 paper used</div>
+<p class="q">Where are the genes on each plasmid?</p>
+<div class="nums">
+<div class="n"><b>9,183 / 9,183</b><span>plasmids annotated</span></div>
+<div class="n"><b>39,205 / 39,205</b><span>of Zaki's 2023 genes reproduced exactly</span></div>
+</div>
+<span class="badge c"><i></i>Checked against <code>check_prokka_vs_2023.txt</code>; Prokka not re-run today</span>
+<p class="note">So every detector below reads the same genes. 15 small plasmids (1–16 kb) have no genes Prokka can call and drop out.</p>
+</div></li>
+
+<li class="st"><div class="node">2</div><div>
+<h2>Detect: three detectors, same genes</h2>
+<div class="tool">One run per plasmid, detection only</div>
+<div class="lanes">
+<div class="lane"><h3>rhizoSMASH 0.3.1</h3><p class="q">Clusters for eating root compounds (rCGCs)</p>
+<div class="nums"><div class="n"><b>1,507</b><span>rCGCs on 679 plasmids</span></div></div>
+<span class="badge a"><i></i>Recounted today</span>
+<p class="note">Run 1, on Prodigal's gene calls, gave 1,506: gene calling barely matters.</p></div>
+<div class="lane"><h3>antiSMASH 6.1.1 (2023)</h3><p class="q">Clusters for making molecules (BGCs)</p>
+<div class="nums"><div class="n"><b>1,560</b><span>BGCs, the comparison set</span></div></div>
+<span class="badge a"><i></i>Recounted today</span>
+<p class="note">Zaki's calls, reused unchanged.</p></div>
+<div class="lane"><h3>epsSMASH 2.0 beta</h3><p class="q">Clusters for exopolysaccharides (EPS)</p>
+<div class="nums"><div class="n"><b>497</b><span>EPS clusters on 305 plasmids, 125 of a named type</span></div></div>
+<span class="badge a"><i></i>Collected today from all 9,168 raw outputs</span>
+<p class="note">Check passed: succinoglycan on all 15 plasmids named pSymB, none on the 14 named pSymA.</p></div>
+</div>
+</div></li>
+
+<li class="st"><div class="node">3</div><div>
+<h2>Check and characterise the rCGCs</h2>
+<div class="tool">Three independent tools, each answering one question</div>
+<div class="lanes">
+<div class="lane"><h3>KofamScan 1.3.0</h3><p class="q">Is the predicted enzyme really there?</p>
+<div class="nums"><div class="n"><b>78.5%</b><span>supported (1,346 of 1,715 rule hits)</span></div><div class="n"><b>12.5%</b><span>contradicted, in 7 rules</span></div></div>
+<span class="badge c"><i></i>Recounted from its table; KofamScan not re-run</span></div>
+<div class="lane"><h3>MOB-suite 3.1.9</h3><p class="q">Can the plasmid move between cells?</p>
+<div class="nums"><div class="n"><b>53%</b><span>of rCGCs on transferable plasmids (BGCs 58%)</span></div></div>
+<span class="badge a"><i></i>Recounted today from all 9,183 raw files</span></div>
+<div class="lane"><h3>BiG-SCAPE 1.1.8</h3><p class="q">Do similar clusters recur across bacteria?</p>
+<div class="nums"><div class="n"><b>22% vs 7%</b><span>rCGCs vs BGCs in families spanning 2+ bacterial families</span></div></div>
+<span class="badge b"><i></i>Analysis re-run today, identical; BiG-SCAPE itself not re-run</span></div>
+</div>
+</div></li>
+
+<li class="st"><div class="node">4</div><div>
+<h2>Statistics</h2>
+<div class="tool">Plasmids ≥ 50 kb in orders with ≥ 40 plasmids: 3,563 in 17 orders (3,380 once 3 orders with no rCGC are set aside)</div>
+<p class="q">Do the differences survive plasmid size and near-identical plasmids?</p>
+<p>Everything per Mb, with size as a covariate. Poisson quasi-likelihood. Uncertainty clustered three ways (plasmid lineage, host species, MOB cluster): a claim counts only if it holds under all three.</p>
+<span class="badge b"><i></i>All 9 result tables re-run today, byte-identical</span>
+</div></li>
+
+<li class="st"><div class="node">5</div><div>
+<h2>Audit</h2>
+<div class="tool"><code>audit_raw_counts.py</code> · <code>audit_statistics.py</code> · reports in <code>derived/audit/</code></div>
+<p class="q">Are the numbers real, and are the p-values as strong as stated?</p>
+<div class="nums">
+<div class="n"><b>0</b><span>mismatches against the raw outputs</span></div>
+<div class="n"><b>1,999</b><span>bootstrap refits: every significant result confirmed</span></div>
+</div>
+<p class="ok">New rule: correct for testing many orders at once (Holm). The order poles and the family-spread result hold.</p>
+<p class="flag">Five weaker claims dropped. "rCGCs and BGCs are independent" reworded: BGC-carrying plasmids carry 1.65× more rCGCs.</p>
+</div></li>
+
+<li class="st"><div class="node end">6</div><div>
+<h2>Findings</h2>
+<p class="tool">Grouped by how strong they are after the audit</p>
+</div></li>
+</ol>
+
+<div class="find">
+<div>
+<div class="fr"><span class="pill s1">Strong</span><p>Lineages specialise: <i>Pseudomonas</i> plasmids eat, <i>Bacillus</i> and <i>Streptomyces</i> plasmids make.</p><span class="k">38× and 41× difference in balance at equal size; holds after every check</span></div>
+<div class="fr"><span class="pill s1">Strong</span><p>What the clusters eat differs by lineage.</p><span class="k">Aromatics 64% in Pseudomonadales, sugars 81% in Lactobacillales, organic acids 34% in Rhizobiales</span></div>
+<div class="fr"><span class="pill s2">Moderate</span><p>Catabolic cluster families cross distant lineages more than biosynthetic ones.</p><span class="k">OR 6.9 at the bacterial-family level, corrected p 0.034; not proof of transfer</span></div>
+<div class="fr"><span class="pill s2">Moderate</span><p>Eating and making are largely separate, with a modest one-way link.</p><span class="k">BGC-carrying plasmids carry 1.65× more rCGCs (CI 1.29–2.11)</span></div>
+<div class="fr"><span class="pill s2">Census</span><p>EPS clusters are rare, and half sit on the 115 plasmids over 1 Mb.</p><span class="k">3.3% of plasmids carry one; separate DNA from rCGCs (1.4% overlap); Enterobacterales and Bacillales carry far fewer than Rhizobiales</span></div>
+</div>
+<div>
+<div class="fr"><span class="pill s3">Negative</span><p>rCGCs are not enriched on mobile plasmids.</p><span class="k">53% sit on transferable plasmids, no more than expected</span></div>
+<div class="fr"><span class="pill s3">Not testable</span><p>Whether rCGCs spread across many host species.</p><span class="k">Only 12 independent broad-host-range lineages in the data</span></div>
+<div class="fr"><span class="pill s4">Dropped</span><p>Lactobacillales, Xanthomonadales, Rhodospirillales and Micrococcales effects; fewer rCGCs on conjugative plasmids.</p><span class="k">Corrected p 0.20–0.39</span></div>
+<div class="fr"><span class="pill s4">Dropped</span><p>EPS clusters travelling with rCGCs, or sitting on mobilizable plasmids.</p><span class="k">1.66× and 1.55× after Holm, but gone without plasmids over 1 Mb (1.20× and 0.73×): a megaplasmid effect</span></div>
+</div>
+</div>
+</div></main>
+
+<section class="band sec"><div class="wrap">
+<h2>How sure we can be, layer by layer</h2>
+<p class="lede">Confidence falls as we move from what was counted to what it means.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Layer</th><th>Confidence</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td data-l="Layer">The counts: how many clusters, on which plasmids</td><td data-l="Confidence"><span class="dots">●●●●●</span> Very high</td><td data-l="Why">Recounted from the raw tool outputs today: 0 mismatches.</td></tr>
+<tr><td data-l="Layer">The tables and statistics</td><td data-l="Confidence"><span class="dots">●●●●<em>●</em></span> High</td><td data-l="Why">Re-run byte for byte, refit independently, bootstrapped, corrected for multiple tests. Model choices (size covariate, ≥ 50 kb cut-off) are judgement calls; three alternatives were tried.</td></tr>
+<tr><td data-l="Layer">The tool predictions: is each call a real cluster?</td><td data-l="Confidence"><span class="dots">●●●<em>●●</em></span> Moderate</td><td data-l="Why">KofamScan supports 78.5% and contradicts 12.5%. How many real clusters rhizoSMASH misses has never been measured.</td></tr>
+<tr><td data-l="Layer">The biology: rhizosphere roles, gene transfer</td><td data-l="Confidence"><span class="dots">●●<em>●●●</em></span> Lower</td><td data-l="Why">Predictions only, no experiments. RefSeq over-represents plasmids sequenced because they were interesting. A shared family is not proof of transfer.</td></tr>
+<tr><td data-l="Layer">Novelty: has anyone done this?</td><td data-l="Confidence"><span class="dots">●●<em>●●●</em></span> Unverified</td><td data-l="Why">PubMed lists two rhizoSMASH papers, neither plasmid-wide. bioRxiv and Google Scholar not yet checked.</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:26px">Not re-run today</h3>
+<ul class="gaps">
+<li>The tools themselves: Prokka, rhizoSMASH, KofamScan, MOB-suite and BiG-SCAPE. Their saved outputs were re-read and recounted, not regenerated.</li>
+<li>Five KofamScan key fixes are pending; applied in a test copy, none changed a main conclusion.</li>
+<li>epsSMASH is a beta tool described in a preprint. Its run finished today, and every EPS test was repeated without plasmids over 1 Mb; one result, fewer EPS clusters on conjugative plasmids, holds for all calls but not named types and stays provisional.</li>
+<li>PTU lineage labels cover only 39% of plasmids, which is why host species and MOB cluster are used as well.</li>
+</ul>
+</div></section>
+</body>
+</html>

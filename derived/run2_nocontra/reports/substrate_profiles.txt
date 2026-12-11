@@ -1,0 +1,71 @@
+rCGC filter (USAL_RCGC_KEEP): 1587 rule hits kept
+=== harvest ===
+   region GBKs 1507, regions with rule hits 1343, rule hits 1587, distinct rules 47
+   plasmids whose region count disagrees with rcgc_counts_full.csv: 0
+   rule hits per region: {1: 1147, 2: 152, 3: 41, 4: 2, 5: 1}
+   wrote derived/rcgc_protoclusters.csv
+
+=== whole dataset, 1587 rule hits ===
+   category         hits   share    PTU-wtd
+   Aromatic          415   26.1%      29.2%
+   Amino-acid        393   24.8%      22.8%
+   Organic-acid      376   23.7%      20.7%
+   Carbohydrate      229   14.4%      17.7%
+   Phytohormone       96    6.0%       5.8%
+   Amine              78    4.9%       3.9%
+   top rules: Threonate_Erythronate 199, Glutamate_dehydrogenase 106, Protocatechuate_ortho 99, 3-Oxoadipate 87, Trehalose_trehalase 78, Tyramine_Dopamine 71, Catechol_ortho 70, L-Proline 61, Glutamine_synthetase 58, Sucrose_hydrolase 57, Phenylacetate 55, Xanthine 50
+
+=== category shares by order (orders with >= 30 rule hits) ===
+   raw share, with the PTU-weighted share in brackets where it moves > 5 points
+   order               hits   pl  spp        Aromatic     Amino-acid   Organic-acid   Carbohydrate   Phytohormone          Amine
+   Rhizobiales          747  229   53     20.3 (26.1)    28.8           35.3            2.8            4.7            8.0       
+   Burkholderiales      239   58   29     37.2 (47.7)    18.4           11.7           19.2 (12.6)    10.9            2.5       
+   Enterobacterales      97   61   18     22.7 (14.3)    29.9           16.5           21.6 (29.0)     7.2 (12.3)     2.1       
+   Lactobacillales       66   55   18      9.1 ( 2.0)    10.6            0.0           80.3            0.0            0.0       
+   Pseudomonadales       64   27   18     57.8            1.6           15.6            7.8           14.1            3.1       
+   Rhodospirillales      64   25    4     29.7           26.6           10.9           20.3            9.4            3.1       
+   Rhodobacterales       60   36   24     35.0           23.3           20.0            6.7            8.3            6.7       
+   Sphingomonadales      59   31   22     35.6           15.3           28.8           18.6            1.7            0.0       
+   Corynebacteriales     31   16   14     38.7           25.8           16.1            9.7            9.7            0.0       
+   wrote derived/substrate_profiles_by_order.csv
+
+   top rules per order:
+   Rhizobiales        Threonate_Erythronate 170, Protocatechuate_ortho 82, Tyramine_Dopamine 60, 3-Oxoadipate 60, L-Proline 50, Glutamate_dehydrogenase 49
+   Burkholderiales    Trehalose_trehalase 25, Vanillate 21, Glutaminase 21, Catechol_ortho 21, Sucrose_hydrolase 19, Quinate_Shikimate 19
+   Enterobacterales   Sucrose_hydrolase 14, Threonate_Erythronate 12, Glutaminase 10, Glutamate_dehydrogenase 9, Xanthine 9, LysArgOrn_decarboxylase 7
+   Lactobacillales    Sucrose_hydrolase 22, Alpha-Diglucoside_phosphorylase 13, Sucrose_phosphorylase 9, Quinate_Shikimate 6, Sucrose_levan-detour 4, Glutamate_dehydrogenase 3
+   Pseudomonadales    Catechol_meta 14, 2-Hydroxypentadienoate 9, Naphthalene 7, Salicylate_1-hydroxylase 7, Benzoate 5, Anthranilate 3
+   Rhodospirillales   Gentisate 6, GABA_AMV 5, L-Proline 5, Fructose_PTS 5, Catechol_ortho 4, Xylose 4
+   Rhodobacterales    3-Oxoadipate 9, Protocatechuate_ortho 6, Gentisate 6, GABA_AMV 5, Phenylacetate 5, Glutamate_dehydrogenase 4
+   Sphingomonadales   2-Hydroxypentadienoate 9, Catechol_ortho 8, 3-Oxoadipate 7, Trehalose_trehalase 6, Glutamate_dehydrogenase 6, Catechol_meta 5
+   Corynebacteriales  Catechol_ortho 6, Glutamate_dehydrogenase 4, 2-Hydroxypentadienoate 3, Trehalose_trehalase 3, Glutaminase 3, 3-Oxoadipate 2
+
+=== does composition differ by order? binomial GLM per category, rule-hit level ===
+   joint Wald test over order dummies; also each order vs all others pooled.
+   An order with zero hits of a category is perfectly separated (its coefficient runs
+   to -inf and the Wald statistic is meaningless), so it is dropped from that
+   category's test and listed. Its absence is reported, not tested.
+   category          p (PTU)  p (species)    df   excluded: absent
+   Aromatic          0.00039      6.5e-06     8   -
+   Amino-acid          0.044        0.087     8   -
+   Organic-acid      1.7e-05      1.8e-06     7   Lactobacillales
+   Carbohydrate      7.2e-09      4.6e-07     8   -
+   Phytohormone         0.29        0.054     7   Lactobacillales
+   Amine                0.18       0.0011     5   Corynebacteriales, Lactobacillales, Sphingomonadales
+
+   order vs the rest, per category: odds ratio, and the LARGER of the two p-values
+   (only cells with max p < 0.01 shown)
+   Rhizobiales        Organic-acid OR 3.37 (p<=4e-08); Carbohydrate OR 0.10 (p<=1e-07); Amine OR 3.62 (p<=0.009)
+   Burkholderiales    Organic-acid OR 0.34 (p<=0.0002)
+   Enterobacterales   -
+   Lactobacillales    Organic-acid absent; Carbohydrate OR 40.67 (p<=1e-05); Phytohormone absent; Amine absent
+   Pseudomonadales    Aromatic OR 4.09 (p<=9e-07); Amino-acid OR 0.05 (p<=0.006)
+   Rhodospirillales   -
+   Rhodobacterales    -
+   Sphingomonadales   Amine absent
+   Corynebacteriales  Amine absent
+
+=== Rhizobiales, full set: 747 rule hits in 618 regions on 229 plasmids ===
+   top rules: Threonate_Erythronate 170, Protocatechuate_ortho 82, Tyramine_Dopamine 60, 3-Oxoadipate 60, L-Proline 50, Glutamate_dehydrogenase 49, Glutamine_synthetase 34, Glutarate_succinyl-CoA 33, D-Lysine_aminoadipate 31, GABA_AMV 31
+   regions by host genus: Rhizobium 277, Sinorhizobium 246, Agrobacterium 24, Ensifer 20, Neorhizobium 11, Methylobacterium 9
+   largest PTUs by rule hits: PTU-Rhi1 153, PTU-Rhi4 109, PTU-Rhi5 88 | PTU-labelled share of hits: 62%

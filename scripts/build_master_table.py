@@ -1,7 +1,7 @@
 import openpyxl, csv, os, collections
 
-BASE = "/mnt/c/Users/ziana/OneDrive/Desktop/USAL Analysis/"
-OUT  = BASE + "derived/"
+from usal_paths import DERIVED, S1_XLSX, S2_XLSX
+OUT  = DERIVED.rstrip("/") + "/"
 os.makedirs(OUT, exist_ok=True)
 
 def sheet(path):
@@ -9,8 +9,8 @@ def sheet(path):
     ws = wb.worksheets[0]; rows = list(ws.iter_rows(values_only=True)); wb.close()
     return rows
 
-r1 = sheet(BASE + "spectrum.01523-23-s0001.xlsx")
-r2 = sheet(BASE + "spectrum.01523-23-s0002 (1).xlsx")
+r1 = sheet(S1_XLSX)
+r2 = sheet(S2_XLSX)
 
 TYPES = ["Others","RiPPs","NRPS","PKS-NRP_Hybrids","PKSother","PKSI","Terpene","Saccharides"]
 

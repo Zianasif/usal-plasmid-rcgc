@@ -1,0 +1,11 @@
+# The analysis scripts (scripts/*.py). Versions are the ones the derived tables were made
+# with on 2026-12-09 (system python3 on the WSL machine).
+name: usal-analysis
+channels: [conda-forge]
+dependencies:
+  - python=3.12
+  - pandas=3.0.3
+  - numpy=2.4.6
+  - statsmodels=0.14.6
+  - scipy=1.18.0
+  - openpyxl=3.1.5

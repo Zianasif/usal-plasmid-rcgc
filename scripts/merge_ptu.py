@@ -1,8 +1,7 @@
 import openpyxl, csv, collections
 
-RS   = "/home/zian/usal-plasmids/raw/redondo_salvo/SuppData_5.xlsx"
-BASE = "/mnt/c/Users/ziana/OneDrive/Desktop/USAL Analysis/"
-MT   = BASE + "derived/plasmid_master_table.csv"
+from usal_paths import RS_XLSX as RS, derived
+MT   = derived("plasmid_master_table.csv")
 
 wb = openpyxl.load_workbook(RS, read_only=True, data_only=True)
 ws = wb.worksheets[0]; rows = list(ws.iter_rows(values_only=True)); wb.close()
@@ -52,7 +51,7 @@ print("  agree:", agree, " disagree:", dis, " only in Redondo-Salvo:", onlyrs, "
 
 # write enriched table
 hdr2 = hdr + ["ptu_rs","host_range_rs","rs_filtered"]
-out = BASE + "derived/plasmid_master_table_ptu.csv"
+out = derived("plasmid_master_table_ptu.csv")
 with open(out, "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(hdr2)
     for r in data:

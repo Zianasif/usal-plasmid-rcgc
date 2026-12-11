@@ -1,0 +1,5 @@
+# KofamScan; profiles and ko_list from https://www.genome.jp/ftp/db/kofam/
+name: kofamscan
+channels: [conda-forge, bioconda]
+dependencies:
+  - kofamscan=1.3.0

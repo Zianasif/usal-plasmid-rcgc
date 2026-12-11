@@ -1,0 +1,45 @@
+=== population ===
+   plasmids >= 50 kb with a mobility call, orders n >= 40: 3380, 14 orders
+   orders with zero rCGCs (dropped): Spirochaetales, Thiotrichales, Vibrionales
+   clusters: PTU 1694, species 587, MOB 1333
+
+=== descriptive, by mobility class (>= 50 kb) ===
+   class                n       Mb   rCGC    BGC  rCGC/Mb  BGC/Mb  %w/rCGC MOBcl
+   conjugative       1710    309.7    363    433     1.17    1.40    12.2%   532
+   mobilizable        655    143.8    333    252     2.32    1.75    16.5%   377
+   non-mobilizable   1015    280.0    549    541     1.96    1.93    24.8%   549
+
+   rCGC/Mb by class within size bands:
+   band                       conjugative               mobilizable           non-mobilizable
+   50-200 kb     0.45/Mb (n=1329, 401 cl)  0.76/Mb (n= 525, 310 cl)  0.78/Mb (n= 618, 380 cl)
+   200 kb-1 Mb   1.42/Mb (n= 343, 157 cl)  1.91/Mb (n=  94,  64 cl)  2.08/Mb (n= 357, 178 cl)
+   > 1 Mb        2.56/Mb (n=  38,  15 cl)  3.66/Mb (n=  36,  13 cl)  2.76/Mb (n=  40,  23 cl)
+
+=== A. rCGC ~ mobility + order + log(Mb) ===
+   A rCGC                             conjugative  RR  0.74 | p naive 2.3e-05  PTU 0.033    spp 0.00088  MOB 0.004   | CI(MOB) 0.60-0.91  [1710, 532 MOB clusters]
+   A rCGC                             mobilizable  RR  1.06 | p naive 0.39     PTU 0.5      spp 0.37     MOB 0.36    | CI(MOB) 0.93-1.21  [655, 377 MOB clusters]
+
+=== B. BGC ~ mobility + order + log(Mb)  (negative control) ===
+   B BGC                              conjugative  RR  0.97 | p naive 0.62     PTU 0.85     spp 0.78     MOB 0.81    | CI(MOB) 0.73-1.28  [1668, 524 MOB clusters]
+   B BGC                              mobilizable  RR  0.89 | p naive 0.14     PTU 0.45     spp 0.41     MOB 0.37    | CI(MOB) 0.69-1.15  [644, 374 MOB clusters]
+
+=== C. balance: stacked rCGC + BGC, type x mobility ===
+   conjugative  ratio-of-ratios  0.77 | p PTU 0.15     spp 0.034    MOB 0.14     | CI(MOB) 0.54-1.09
+   mobilizable  ratio-of-ratios  1.20 | p PTU 0.31     spp 0.29     MOB 0.21     | CI(MOB) 0.90-1.59
+   (> 1: the class carries relatively MORE catabolic than biosynthetic clusters)
+
+=== D. sensitivity of A ===
+   A without > 1 Mb                   conjugative  RR  0.66 | p naive 4.4e-06  PTU 0.027    spp 0.00033  MOB 0.0091  | CI(MOB) 0.48-0.90  [1672, 526 MOB clusters]
+   A without > 1 Mb                   mobilizable  RR  0.93 | p naive 0.56     PTU 0.62     spp 0.58     MOB 0.6     | CI(MOB) 0.71-1.22  [619, 369 MOB clusters]
+   A size bands                       conjugative  RR  0.68 | p naive 3.3e-08  PTU 0.0013   spp 0.00014  MOB 0.00012 | CI(MOB) 0.55-0.83  [1710, 532 MOB clusters]
+   A size bands                       mobilizable  RR  1.16 | p naive 0.05     PTU 0.13     spp 0.066    MOB 0.059   | CI(MOB) 0.99-1.35  [655, 377 MOB clusters]
+   A within Rhizobiales               conjugative  RR  0.76 | p naive 0.003    PTU 0.17     spp 0.0049   MOB 0.044   | CI(MOB) 0.58-0.99  [192, 90 MOB clusters]
+   A within Rhizobiales               mobilizable  RR  1.22 | p naive 0.066    PTU 0.14     spp 0.014    MOB 0.021   | CI(MOB) 1.03-1.44  [44, 27 MOB clusters]
+   A within Burkholderiales           conjugative  RR  0.91 | p naive 0.72     PTU 0.71     spp 0.62     MOB 0.69    | CI(MOB) 0.59-1.42  [82, 47 MOB clusters]
+   A within Burkholderiales           mobilizable  RR  0.99 | p naive 0.95     PTU 0.9      spp 0.89     MOB 0.89    | CI(MOB) 0.86-1.14  [31, 18 MOB clusters]
+   A within Enterobacterales          conjugative  RR  0.49 | p naive 0.0051   PTU 0.16     spp 0.13     MOB 0.17    | CI(MOB) 0.18-1.35  [959, 193 MOB clusters]
+   A within Enterobacterales          mobilizable  RR  0.95 | p naive 0.92     PTU 0.94     spp 0.96     MOB 0.95    | CI(MOB) 0.23-3.93  [175, 57 MOB clusters]
+   A within Rhodospirillales          conjugative  RR  0.46 | p naive 0.16     PTU 0.28     spp 0.21     MOB 0.22    | CI(MOB) 0.13-1.61  [25, 15 MOB clusters]
+   A within Rhodospirillales          mobilizable  RR  0.94 | p naive 0.86     PTU 0.86     spp 0.82     MOB 0.86    | CI(MOB) 0.50-1.79  [33, 17 MOB clusters]
+
+wrote derived/mobility_models.csv (18 rows)

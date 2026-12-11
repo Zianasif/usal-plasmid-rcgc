@@ -1,0 +1,5 @@
+# The workflow engine itself: bash scripts/install_env.sh nextflow nextflow=26.10.7
+name: nextflow
+channels: [conda-forge, bioconda]
+dependencies:
+  - nextflow=26.10.7

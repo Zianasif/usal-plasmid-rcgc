@@ -1,9 +1,8 @@
 import os, glob, collections, openpyxl
 
-FA = "/home/zian/usal-plasmids/raw/extracted/fasta_final_filtered"
-base = "/mnt/c/Users/ziana/OneDrive/Desktop/USAL Analysis/"
+from usal_paths import FASTA as FA, S1_XLSX
 
-wb = openpyxl.load_workbook(base + "spectrum.01523-23-s0001.xlsx", read_only=True, data_only=True)
+wb = openpyxl.load_workbook(S1_XLSX, read_only=True, data_only=True)
 ws = wb.worksheets[0]; rows = list(ws.iter_rows(values_only=True)); wb.close()
 s1 = {str(r[0]).strip(): {"size": r[2], "topo": r[3], "phylum": r[6],
                           "order": r[8], "genus": r[10], "species": r[11]}

@@ -1,0 +1,80 @@
+/home/zian/.local/lib/python3.12/site-packages/statsmodels/base/model.py:595: HessianInversionWarning: Inverting hessian failed, no bse or cov_params available
+  warnings.warn('Inverting hessian failed, no bse or cov_params '
+/home/zian/.local/lib/python3.12/site-packages/statsmodels/base/model.py:607: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
+  warnings.warn("Maximum Likelihood optimization failed to "
+/home/zian/.local/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:3023: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/home/zian/.local/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:3024: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/home/zian/.local/lib/python3.12/site-packages/pandas/core/nanops.py:1673: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  return spearmanr(a, b)[0]
+=== 1. is the host-range trend just plasmid size again? ===
+mean plasmid size by grade:
+   grade I   n= 523  mean     234 kb  median      93 kb
+   grade II  n= 556  mean     284 kb  median     182 kb
+   grade III n= 398  mean     113 kb  median      95 kb
+   grade IV  n= 132  mean     119 kb  median      96 kb
+   grade V   n=  79  mean     148 kb  median     154 kb
+   grade VI  n=  28  mean      73 kb  median      73 kb
+
+rCGC/Mb by grade WITHIN size band (the honest test):
+   band             grade I    grade II   grade III    grade IV     grade V    grade VI
+   50-200kb      n=432 0.02  n=326 0.62  n=353 0.21  n=111 0.10   n=75 0.09   n=28 4.88
+   200kb-1Mb      n=54 2.65  n=198 2.33   n=45 0.59   n=21 0.00    n=4 0.00           -
+   >1Mb           n=37 3.13   n=32 3.97           -           -           -           -
+
+=== 2. models with log(size) as a FREE covariate, not a fixed offset ===
+(rCGC/Mb rises super-linearly with size, so a log-Mb offset under-corrects)
+   term                RR          p         95% CI
+   II                1.54        nan   nan-nan
+   III               0.55        nan   nan-nan
+   IV                0.10        nan   nan-nan
+   V                 0.14        nan   nan-nan
+   VI               13.05        nan   nan-nan
+   log_mb            5.39        nan   nan-nan
+
+=== 3. presence/absence (logistic) - robust to zero inflation ===
+   term                OR          p         95% CI
+   II                1.79     0.0424   1.02-3.13
+   III               1.04       0.91   0.49-2.21
+   IV                0.16     0.0805   0.02-1.25
+   V                 0.25      0.188   0.03-1.95
+   VI               85.10   1.69e-17   30.59-236.72
+   log_mb           14.95   6.39e-49   10.43-21.45
+
+=== 4. what are the 28 grade-VI plasmids? ===
+   n=28, 2.1 Mb, 10 rCGCs, 10 with >=1
+                    n        mb  rcgc
+order                                
+Burkholderiales    20  1.571511    10
+Corynebacteriales   2  0.112532     0
+Enterobacterales    1  0.053423     0
+Pseudomonadales     1  0.076494     0
+Xanthomonadales     4  0.236226     0
+   PTUs: PTU-P1, PTU-Xan12
+
+=== 5. independence within order AND size band ===
+   order                band            n   Pearson   Spearman
+   Enterobacterales     50-200kb     1248    -0.016     -0.006
+   Bacillales           50-200kb      301    +0.002     +0.085
+   Rhizobiales          200kb-1Mb     247    +0.057     +0.125
+   Enterobacterales     200kb-1Mb     181    +0.419     +0.454
+   Lactobacillales      50-200kb      181    +0.027     +0.223
+   Pseudomonadales      50-200kb      125    -0.062     -0.068
+   Rhodobacterales      50-200kb      106    -0.055     -0.082
+   Bacillales           200kb-1Mb      96    +0.013     -0.003
+   Burkholderiales      50-200kb       90    -0.092     -0.096
+   Rhizobiales          50-200kb       90    -0.029     -0.056
+   Rhizobiales          >1Mb           76    +0.098     +0.146
+   Corynebacteriales    50-200kb       66    +0.039     +0.091
+   Spirochaetales       50-200kb       64      +nan       +nan
+   Vibrionales          50-200kb       61      +nan       +nan
+   Xanthomonadales      50-200kb       54      +nan       +nan
+   Burkholderiales      200kb-1Mb      51    +0.233     +0.308
+   Rhodospirillales     50-200kb       48      +nan       +nan
+   Sphingomonadales     50-200kb       47    -0.062     -0.072
+   Micrococcales        50-200kb       45    +0.077     +0.085
+   Thiotrichales        50-200kb       44      +nan       +nan
+   Clostridiales        50-200kb       41    +0.238     +0.516
+   Rhodobacterales      200kb-1Mb      41    +0.056     +0.075
+   median across strata: Pearson +0.027   Spearman +0.085

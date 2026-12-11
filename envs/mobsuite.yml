@@ -1,0 +1,5 @@
+# MOB-suite (mob_typer); database via mob_init, or the Zenodo release
+name: mobsuite
+channels: [conda-forge, bioconda]
+dependencies:
+  - mob_suite=3.1.9

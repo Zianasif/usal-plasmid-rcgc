@@ -1,0 +1,110 @@
+   USAL_RCGC_KEEP: 1178 of 1507 rCGC regions kept; family properties recomputed on them
+=== input ===
+   rCGC clusters 1178 on 570 plasmids; unlabelled 0; without metadata 0
+   BGC  clusters 1554 on 1026 plasmids; unlabelled 0; without metadata 0
+   expected clusters missing from the clustering files: 6
+   distinct Pfam domain types per cluster, median (IQR): rCGC 6 (2-11); BGC 3 (1-6)
+
+=== S0. family structure ===
+   type   cut clusters  families singletons max size    in 2+    in 10+
+   rCGC  0.30    1178       390        21%       54      79%       49%
+   rCGC  0.50    1178       244         8%       53      92%       54%
+   rCGC  0.70    1178       188         3%       53      97%       58%
+   BGC   0.30    1554       645        29%       48      71%       37%
+   BGC   0.50    1554       499        19%       49      81%       46%
+   BGC   0.70    1554       290         5%       50      95%       50%
+
+=== S1. do families follow the rule (rCGC) / product class (BGC)? (c0.30) ===
+   labels: rCGC = rule set of the region, BGC = antiSMASH product set
+   rCGC homogeneity 0.99  completeness 0.68  ARI 0.351 (permutation p = 0.001, null mean -0.0000)  | families >= 2 with one label: 93%
+   BGC  homogeneity 0.99  completeness 0.57  ARI 0.134 (permutation p = 0.001, null mean 0.0000)  | families >= 2 with one label: 94%
+
+=== S2. spread across lineages: rCGC vs BGC ===
+   cluster level: share of clusters whose family spans >= 2 of ... (95% CI, family bootstrap)
+   family level (families >= 2): logit(spread) ~ rCGC + log(family size), robust SEs; Fisher;
+   then + log(mean distinct domain types), and only families with >= 3 domain types
+   c0.30 x_species clusters: rCGC 63.8% (54.6-71.0)  BGC 48.0% (39.9-55.7) | families: rCGC 64.8% of 145, BGC 47.8% of 201; OR 2.16 (1.33-3.50) p 0.0018, Fisher 0.0021
+                      + core domain types: OR 2.30 (1.38-3.82) p 0.0013 | only families with >= 3 domain types (217): OR 2.15 p 0.015
+   c0.30 x_genus   clusters: rCGC 36.8% (24.9-48.2)  BGC 21.8% (13.8-30.0) | families: rCGC 29.0% of 145, BGC 17.9% of 201; OR 1.83 (1.06-3.17) p 0.03, Fisher 0.019
+                      + core domain types: OR 2.66 (1.46-4.84) p 0.0014 | only families with >= 3 domain types (217): OR 2.44 p 0.031
+   c0.30 x_taxfam  clusters: rCGC 22.6% (12.5-33.2)  BGC  7.2% ( 3.0-12.8) | families: rCGC 18.6% of 145, BGC  6.5% of 201; OR 3.23 (1.57-6.64) p 0.0014, Fisher 0.0006
+                      + core domain types: OR 4.92 (2.23-10.86) p 8.1e-05 | only families with >= 3 domain types (217): OR 3.99 p 0.01
+   c0.30 x_order   clusters: rCGC 17.2% ( 7.6-27.4)  BGC  3.6% ( 0.3- 8.3) | families: rCGC 11.7% of 145, BGC  2.5% of 201; OR 5.03 (1.76-14.37) p 0.0026, Fisher 0.00064
+                      + core domain types: OR 9.00 (2.72-29.83) p 0.00033 | only families with >= 3 domain types (217): OR 6.66 p 0.042
+   c0.30 x_mob     clusters: rCGC 70.8% (63.1-76.8)  BGC 57.1% (49.1-63.8) | families: rCGC 71.0% of 145, BGC 63.2% of 201; OR 1.48 (0.89-2.45) p 0.13, Fisher 0.13
+                      + core domain types: OR 1.93 (1.12-3.35) p 0.019 | only families with >= 3 domain types (217): OR 2.04 p 0.024
+   c0.50 x_genus   clusters: rCGC 66.0% (56.0-74.5)  BGC 44.3% (35.0-52.9) | families: rCGC 61.0% of 146, BGC 36.7% of 207; OR 2.52 (1.57-4.04) p 0.00013, Fisher 8.4e-06
+                      + core domain types: OR 3.73 (2.20-6.33) p 1.1e-06 | only families with >= 3 domain types (224): OR 4.61 p 5.7e-06
+   c0.70 x_genus   clusters: rCGC 73.1% (63.1-81.4)  BGC 70.7% (61.9-78.7) | families: rCGC 65.4% of 153, BGC 65.5% of 220; OR 0.96 (0.61-1.52) p 0.87, Fisher 1
+                      + core domain types: OR 1.14 (0.71-1.83) p 0.59 | only families with >= 3 domain types (247): OR 0.95 p 0.86
+
+   S2b. cluster level, the test that counts: logit(spread) ~ rCGC + mobility + log(Mb) + log(domain types) + order;
+   p with SEs clustered on family / species / PTU / MOB; robust = all four < 0.05
+   c0.30 x_species base      OR  1.59 (0.95-2.64) | p fam 0.077    spp 0.015    PTU 0.0063   MOB 0.0019   
+   c0.30 x_genus   base      OR  2.94 (1.27-6.84) | p fam 0.012    spp 0.00061  PTU 0.0071   MOB 5.9e-05  robust
+   c0.30 x_genus   +famsize  OR  3.03 (1.19-7.66) | p fam 0.02     spp 0.00091  PTU 0.0076   MOB 0.00014  robust
+   c0.30 x_taxfam  base      OR  7.42 (1.85-29.77) | p fam 0.0047   spp 4.9e-08  PTU 9.2e-05  MOB 4.6e-10  robust
+   c0.30 x_taxfam  +famsize  OR  7.32 (1.85-28.91) | p fam 0.0045   spp 1.9e-06  PTU 8.8e-05  MOB 2.1e-10  robust
+   c0.30 x_order   base      OR 12.79 (1.50-109.27) | p fam 0.02     spp 3.4e-06  PTU 0.0011   MOB 3.1e-08  robust
+   c0.30 x_mob     base      OR  1.65 (1.03-2.65) | p fam 0.037    spp 0.0079   PTU 0.0095   MOB 0.0073   robust
+   c0.50 x_genus   base      OR  3.05 (1.61-5.77) | p fam 0.00061  spp 1.1e-08  PTU 6.1e-06  MOB 8.3e-10  robust
+   c0.50 x_taxfam  base      OR  3.74 (1.88-7.44) | p fam 0.00017  spp 8.8e-07  PTU 7.9e-06  MOB 7.8e-11  robust
+   c0.70 x_genus   base      OR  1.29 (0.67-2.50) | p fam 0.45     spp 0.18     PTU 0.36     MOB 0.18     
+   c0.70 x_taxfam  base      OR  1.67 (0.91-3.07) | p fam 0.1      spp 0.037    PTU 0.055    MOB 0.0034   
+
+=== S3. is cross-genus sharing linked to plasmid mobility? (c0.30) ===
+   logit(x_genus) ~ conjugative + mobilizable (vs non-mobilizable) + log(Mb) + log(domain types) + order
+   OR, then p with SEs clustered on family / species / PTU / MOB; robust = all four < 0.05
+   rCGC, x_genus              conj       OR  1.54 (0.77-3.10) | p fam 0.22     spp 0.18     PTU 0.11     MOB 0.11     
+   rCGC, x_genus              mobz       OR  0.99 (0.45-2.22) | p fam 0.99     spp 0.97     PTU 0.98     MOB 0.98     
+   BGC, x_genus               conj       OR  1.77 (0.86-3.65) | p fam 0.12     spp 0.043    PTU 0.24     MOB 0.12     
+   BGC, x_genus               mobz       OR  3.27 (1.30-8.26) | p fam 0.012    spp 0.051    PTU 0.086    MOB 0.004    
+   rCGC, x_species            conj       OR  0.95 (0.54-1.68) | p fam 0.86     spp 0.84     PTU 0.86     MOB 0.86     
+   rCGC, x_species            mobz       OR  1.07 (0.70-1.62) | p fam 0.76     spp 0.83     PTU 0.83     MOB 0.77     
+   BGC, x_species             conj       OR  0.85 (0.47-1.56) | p fam 0.6      spp 0.59     PTU 0.64     MOB 0.58     
+   BGC, x_species             mobz       OR  0.57 (0.33-1.00) | p fam 0.049    spp 0.072    PTU 0.06     MOB 0.013    
+   pooled, type x mobility (does mobility relate differently to rCGC spread?):
+   pooled, x_genus            conj       OR  1.76 (0.83-3.72) | p fam 0.14     spp 0.057    PTU 0.28     MOB 0.15     
+   pooled, x_genus            mobz       OR  3.16 (1.35-7.38) | p fam 0.008    spp 0.032    PTU 0.061    MOB 0.0032   
+   pooled, x_genus            rcgc       OR  4.22 (1.56-11.43) | p fam 0.0046   spp 0.00012  PTU 0.0013   MOB 5.4e-05  robust
+   pooled, x_genus            rcgc_x_conj OR  0.75 (0.27-2.07) | p fam 0.58     spp 0.6      PTU 0.66     MOB 0.58     
+   pooled, x_genus            rcgc_x_mobz OR  0.35 (0.11-1.09) | p fam 0.071    spp 0.055    PTU 0.079    MOB 0.018    
+   sensitivity c0.50 rCGC conj OR 1.48 p(fam) 0.29 | mobz OR 1.04 p(fam) 0.92
+   sensitivity c0.50 BGC  conj OR 1.60 p(fam) 0.28 | mobz OR 1.41 p(fam) 0.29
+   sensitivity c0.70 rCGC conj OR 1.06 p(fam) 0.88 | mobz OR 0.77 p(fam) 0.54
+   sensitivity c0.70 BGC  conj OR 1.49 p(fam) 0.43 | mobz OR 0.83 p(fam) 0.59
+
+=== S4. rCGCs: which substrate categories spread across genera? (c0.30) ===
+   single-category rCGCs: 1046 (multi-category regions left out: 132)
+   joint Wald, category differs (adjusted for log Mb and domain types), 4 df: family chi2 18.4 p 0.001 | species chi2 63.4 p 5.6e-13 | PTU chi2 89.0 p 2.2e-18 | MOB chi2 101.1 p 5.7e-21  -> max p 0.001  robust
+   not in the test (no variation, perfectly separated): Amine
+   Amino-acid    n= 272  cross-genus 51.8% (26.6-69.5)
+   Aromatic      n= 263  cross-genus 25.9% (10.6-43.9)
+   Organic-acid  n= 262  cross-genus 65.3% (34.3-81.9)
+   Carbohydrate  n= 171  cross-genus 23.4% ( 4.3-42.8)
+   Phytohormone  n=  71  cross-genus  4.2% ( 0.0-16.4)
+   Amine         n=   7  cross-genus  0.0% ( 0.0- 0.0)
+
+   largest rCGC families spanning >= 2 genera (c0.30):
+   rCGC:487    n= 54  3-Oxoadipate                       genera  5 orders 3 MOB cl 18 | Rhizobium, Neorhizobium, Sinorhizobium, Tistrella | mobility non- 45/conj 5/mobi 4
+   rCGC:892    n= 37  Threonate_Erythronate              genera  2 orders 1 MOB cl 11 | Rhizobium, Sinorhizobium | mobility non- 21/conj 15/mobi 1
+   rCGC:1271   n= 31  Glutamate_dehydrogenase            genera  9 orders 7 MOB cl 16 | Sinorhizobium, Sphingobium, Pseudonocardia, Cupriavidus | mobility conj 23/non- 5/mobi 3
+   rCGC:1272   n= 26  Threonate_Erythronate              genera  4 orders 1 MOB cl 12 | Sinorhizobium, Rhizobium, Neorhizobium, Agrobacterium | mobility mobi 18/non- 6/conj 2
+   rCGC:1275   n= 25  Glutamine_synthetase               genera  4 orders 1 MOB cl 10 | Sinorhizobium, Shinella, Ochrobactrum, Rhizobium | mobility mobi 18/non- 4/conj 3
+   rCGC:466    n= 20  Protocatechuate_ortho              genera  2 orders 1 MOB cl  6 | Sinorhizobium, Rhizobium | mobility mobi 18/non- 2
+   rCGC:634    n= 19  Trehalose_trehalase                genera  2 orders 1 MOB cl  4 | Ralstonia, Burkholderia | mobility mobi 10/non- 9
+   rCGC:1269   n= 18  LysArgOrn_decarboxylase            genera  2 orders 1 MOB cl  6 | Sinorhizobium, Rhizobium | mobility conj 18
+   rCGC:1263   n= 17  L-Proline                          genera  2 orders 2 MOB cl 13 | Rhizobium, Azospirillum | mobility non- 12/conj 4/mobi 1
+   rCGC:936    n= 15  Protocatechuate_ortho              genera  2 orders 1 MOB cl  9 | Rhizobium, Sinorhizobium | mobility non- 10/mobi 3/conj 2
+   rCGC:760    n= 15  GABA_AMV                           genera  8 orders 4 MOB cl 12 | Sinorhizobium, Ruegeria, Rhizobium, Azospirillum | mobility non- 8/conj 5/mobi 2
+   rCGC:255    n= 13  2-Hydroxypentadienoate             genera  6 orders 3 MOB cl  8 | Pseudonocardia, Novosphingobium, Sphingopyxis, Sphingobium | mobility conj 5/non- 4/mobi 4
+
+=== figures ===
+   figures/bigscape_family_sizes.png|svg|csv
+   figures/bigscape_spread.png|svg|csv
+   figures/bigscape_mobility.png|svg|csv
+   figures/bigscape_categories.png|svg|csv
+   laid out 60 families with >= 5 members (840 nodes, 7680 edges)
+   figures/bigscape_rcgc_network.png|svg|csv
+
+wrote ../derived/run2_anchor/bigscape_clusters.csv, ../derived/run2_anchor/bigscape_families.csv, ../derived/run2_anchor/bigscape_stats.csv

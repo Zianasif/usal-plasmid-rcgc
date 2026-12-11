@@ -13,10 +13,22 @@ Bulk data is **not** in this repo (the folder is OneDrive-synced). It lives unde
   raw/extracted/           9,183 plasmid FASTAs
   raw/rhizosmash_src/      rhizoSMASH 0.3.1 source
   raw/redondo_salvo/       PTU supplementary (copies also in data/external/)
-  work/rhizo/<ACC>/        one rhizoSMASH output dir per plasmid
+  work/rhizo/<ACC>/        rhizoSMASH run 1: Prodigal gene calls from FASTA (2026-12-04)
+  work/prokka/<ACC>/       Prokka 1.14.6 annotation, one dir per plasmid (from 2026-12-09)
+  work/rhizo_prokka/<ACC>/ rhizoSMASH run 2: on Prokka's gene calls
+  (work/bakta/, work/rhizo_bakta/: Bakta route, deferred, not created)
+  work/kofam/              KofamScan on the proteins of rCGC regions
+  work/mobsuite/<ACC>/     MOB-suite mob_typer, one dir per plasmid
+  work/bigscape_subset/    BiG-SCAPE feasibility test (104 rCGC GBKs)
   logs/, logs/runs/        batch logs, one run log per plasmid
-  db/                      database dir (empty by design, see docs/ENVIRONMENT.md)
-/home/zian/micromamba/envs/rhizosmash/    the conda environment
+  logs/prokka_runs/        Prokka log per plasmid, with /usr/bin/time -v (peak RAM, wall time)
+  logs/env_build/prokka/   the env's solved plan (plan.json) and package URL/md5 list
+  db/                      rhizoSMASH db dir (empty by design, see docs/ENVIRONMENT.md)
+  db/pfam/                 Pfam-A current release, hmmpressed, for BiG-SCAPE
+  db/bakta/                Bakta DB (deferred, not downloaded)
+  db/kofam/                KOfam profiles + ko_list
+  db/mobsuite/             MOB-suite reference DB
+/home/zian/micromamba/envs/   rhizosmash, bigscape, prokka (built 2026-12-09); kofamscan, mobsuite to come
 ```
 
 ## 1. Plasmid sequences and the 2023 BGC calls
@@ -38,6 +50,23 @@ mismatches). 917.4 Mb total. Accession sets are identical in both directions.
 
 `BGCs_antismash.zip` holds the antiSMASH 6.1.1 calls from the 2023 paper. It is the
 **negative control** for this project — see `docs/FINDINGS.md`.
+
+**The region files carry no accession, and the mapping is recovered (2026-12-09).** The
+2023 pipeline ran Prokka 1.14.6 before antiSMASH. Prokka renamed every record to
+`<TAG>_1`, where TAG is an 8-letter locus-tag prefix, and wrote "Genus species strain
+strain." as the definition. So `BGCs/OOHEMKKK_1.region001.gbk` names no plasmid; this is
+the renaming problem Zaki flagged. TAG is not random, though. With no `--locustag`, Prokka
+derives it from the input file: the MD5 of the FASTA file's bytes, as uppercase hex, with
+digits 0–9 mapped to the letters G–P, first 8 characters.
+`scripts/recover_bgc_accessions.py` recomputes it for all 9,183 FASTAs. Results:
+- **All 1,029 tags recovered**, with no two FASTAs sharing a tag.
+- Every plasmid's region-file count equals its `n_bgc` in File S1.
+- All 1,560 regions fall inside their plasmid.
+
+Output: `derived/bgc_regions_2023.csv`, one row per BGC region with accession,
+coordinates and products. **The match also proves our 9,183 FASTAs are byte-identical to
+the files Prokka read in 2023**, which is a stronger check than the length comparison
+above.
 
 ## 2. Supplementary tables from the 2023 paper
 
@@ -102,12 +131,50 @@ Docs/demo: <https://www.bioinformatics.nl/~li286/> · Web server: <https://rhizo
 **Detection rules bundled**, 59 total (54 strict, 4 relaxed, 1 loose), by substrate category:
 Aromatic 16, Amino-acid 12, Carbohydrate 11, Phytohormone 10, Organic-acid 5, Amine 5.
 
-## 5. epsSMASH (phase 2, not yet used)
+## 4b. Annotation software and databases
 
-Repo <https://github.com/AOHD/epsSMASH> — **public**, AGPL-3.0, last pushed 2026-11-19.
-Docs <https://docs.epssmash.secondarymetabolites.org/>. Built on antiSMASH 7.0.
-Preprint doi:[10.64898/2025.12.21.693542](https://doi.org/10.64898/2025.12.21.693542) —
-**not peer reviewed**, which is why rhizoSMASH leads.
+**Prokka**, installed 2026-12-09 from bioconda: `prokka 1.14.6 pl5321hdfd78af_5`, with
+`tbl2asn-forever 25.7.2f`, Prodigal 2.6.3, and 290 packages in all. Its annotation
+databases ship inside the package (`envs/prokka/db`): kingdom BLAST sets for
+Archaea/Bacteria/Mitochondria/Viruses, genus sets for Enterococcus/Escherichia/
+Staphylococcus, HAMAP HMMs, and Rfam CMs. Nothing is fetched at run time. The exact
+solved package list is in `logs/env_build/prokka/plan.json` (from
+`scripts/install_env.sh prokka prokka=1.14.6`). The 2023 BGC run used Prokka 1.14.6 as well. Every
+region GenBank of his that was checked (300 of 300 in the BGC archive) carries "Annotated
+using prokka 1.14.6" in its COMMENT. Our calls reproduce his exactly on the tested
+plasmids (`docs/PIPELINE.md` stage 1).
+
+Deferred / to fetch:
+
+| database | source | version / date | file | md5 |
+|---|---|---|---|---|
+| Bakta full | Zenodo **14916843** | v6.0, 2025-02-24 | `db.tar.xz`, 31.9 GB (84 GB unpacked) | `4c1115e40abfa2b464ae5dd988bdd88e` |
+| Bakta light | Zenodo 14916843 | v6.0, 2025-02-24 | `db-light.tar.xz`, 1.34 GB | `4a6e059ded39e9c5537ef4137d2f5648` |
+| AMRFinderPlus | NCBI, via `amrfinder_update` | recorded on install | inside the Bakta DB | — |
+| KOfam | KEGG, genome.jp/ftp/db/kofam | release listing saved to `db/kofam/release_listing.html` | `profiles.tar.gz`, `ko_list.gz` | none published (gzip -t) |
+| MOB-suite | `mob_init` | recorded on install | `db/mobsuite/` | — |
+
+Bakta 1.12.x requires database scheme v6. Deferred, not downloaded: see the network note
+in `docs/PIPELINE.md`.
+
+## 5. epsSMASH (phase 2, run 2026-12-11)
+
+Repo <https://github.com/AOHD/epsSMASH>: **public**, AGPL-3.0, last pushed 2026-11-19.
+Docs <https://docs.epssmash.secondarymetabolites.org/>. Preprint
+doi:[10.64898/2025.12.21.693542](https://doi.org/10.64898/2025.12.21.693542), **not peer
+reviewed**, which is why rhizoSMASH leads.
+
+Installed from GitHub source tarballs, kept in `raw/epssmash_src/`:
+
+| file | from | md5 |
+|---|---|---|
+| `epssmash-main.tar.gz` | codeload.github.com/AOHD/epsSMASH/tar.gz/main, 2026-12-11 | `e9984b7b41a722472280673cc0a57827` |
+| `antismash-c4c487f.tar.gz` | codeload.github.com/antismash/antismash/tar.gz/c4c487f (the commit epsSMASH's pyproject pins) | `0bad79a1f38b18fea645c0873083c16e` |
+
+- Versions: `epsSMASH 2.0.0beta (based on antiSMASH 8.dev)`.
+- Rules: 56 in three files, strict 30, relaxed 21 and loose 5. Detection uses only the
+  HMMs bundled in the package. The Pfam 35.0 and ClusterBlast databases are needed only by
+  annotation modules, which `--minimal` switches off.
 
 ## 6. Primary reference for the project
 

@@ -1,0 +1,128 @@
+=== population ===
+   plasmids >= 50 kb in orders with n >= 40: 3563, 17 orders
+   PTU-labelled: 1866 (52%)
+   clusters: PTU scheme 1834, species scheme 628
+   orders with zero rCGCs (separated, excluded from A and B): Spirochaetales, Thiotrichales, Vibrionales
+   orders with zero BGCs  (excluded from B): Spirochaetales, Thiotrichales, Xanthomonadales
+
+=== A. rCGC ~ order + log(Mb), Poisson QMLE ===
+   old spec (NB, log-Mb offset, naive SEs): alpha = 4.67e-07
+   size elasticity (coef on log Mb) = 1.39, PTU-clustered CI 1.23-1.55
+   (1.0 = proportional to size; > 1 = super-linear, which is why the offset is wrong)
+
+   rate ratio vs Rhizobiales at equal size; p-values under three SE schemes
+   order                  n PTUs  spp     RR |   p naive     p PTU p species | CI PTU        CI species   
+   Xanthomonadales       63   26    9   0.11 |     0.026     0.024     0.031 |  0.02-0.75     0.01-0.82   
+   Bacillales           397  229   52   0.22 |   1.8e-12   1.4e-06   1.8e-08 |  0.12-0.40     0.13-0.37   
+   Enterobacterales    1429  373   75   0.36 |   3.7e-15    0.0019    0.0034 |  0.19-0.69     0.18-0.71   
+   Streptomycetales      49   49   37   0.46 |    0.0029    0.0021    0.0064 |  0.28-0.75     0.26-0.80   
+   Rhodospirillales      89   73   22   0.65 |    0.0018     0.031      0.04 |  0.44-0.96     0.43-0.98   
+   Corynebacteriales     94   83   42   0.69 |     0.038      0.28      0.25 |  0.35-1.35     0.37-1.29   
+   Clostridiales         54   45   18   0.77 |      0.35      0.44      0.57 |  0.39-1.50     0.31-1.92   
+   Burkholderiales      166  126   74   0.89 |      0.14      0.33      0.14 |  0.71-1.12     0.77-1.04   
+   Sphingomonadales      78   73   36   1.30 |     0.055      0.12     0.015 |  0.93-1.81     1.05-1.60   
+   Pseudomonadales      143   82   36   1.34 |       0.1      0.41      0.45 |  0.67-2.68     0.63-2.85   
+   Rhodobacterales      148  125   44   1.43 |      0.01      0.11     0.029 |  0.92-2.22     1.04-1.97   
+   Micrococcales         51   48   33   1.50 |      0.11      0.19     0.093 |  0.81-2.75     0.94-2.40   
+   Lactobacillales      206  137   36   1.85 |   0.00016     0.019   0.00011 |  1.11-3.10     1.35-2.53   
+   joint test, any order differs (naive  ): chi2 =   205.4 on 13 df, p = 1e-36
+   joint test, any order differs (ptu    ): chi2 =   130.2 on 13 df, p = 1.9e-21
+   joint test, any order differs (species): chi2 =   111.0 on 13 df, p = 1.2e-17
+   joint test, any order differs (mob    ): chi2 =    98.7 on 13 df, p = 3e-15
+
+=== B. catabolic/biosynthetic balance: stacked rCGC + BGC model ===
+   ratio-of-ratios: (rCGC:BGC in order) / (rCGC:BGC in Rhizobiales), at equal size
+   Rhizobiales raw rCGC:BGC = 709:493 = 1.44
+   order               rCGC   BGC  spp    raw     RoR |   p naive     p PTU p species | CI PTU        CI species   
+   Pseudomonadales       37     6   36   6.17    7.39 |   9.4e-06   0.00055    0.0033 |  2.38-22.99    1.95-28.07  
+   Micrococcales         17     6   33   2.83    3.29 |     0.014     0.043     0.033 |  1.04-10.37    1.10-9.79   
+   Rhodobacterales       63    43   44   1.47    1.57 |     0.036      0.17     0.074 |  0.82-3.03     0.96-2.59   
+   Lactobacillales       50    44   36   1.14    1.53 |     0.074      0.21     0.049 |  0.79-2.95     1.00-2.33   
+   Sphingomonadales      60    39   36   1.54    1.34 |      0.17      0.26      0.11 |  0.80-2.25     0.94-1.93   
+   Clostridiales         13    13   18   1.00    1.02 |      0.97      0.97      0.97 |  0.45-2.30     0.46-2.24   
+   Enterobacterales      91   119   75   0.76    0.97 |      0.86      0.94      0.92 |  0.41-2.29     0.52-1.81   
+   Burkholderiales      233   175   74   1.33    0.85 |      0.17      0.53      0.44 |  0.52-1.40     0.56-1.29   
+   Rhodospirillales      56    53   22   1.06    0.82 |      0.33      0.49      0.25 |  0.47-1.44     0.59-1.15   
+   Corynebacteriales     34    40   42   0.85    0.74 |      0.21      0.48      0.41 |  0.32-1.72     0.36-1.53   
+   Bacillales            23   128   52   0.18    0.20 |   3.3e-11   1.7e-05     3e-06 |  0.09-0.41     0.10-0.39   
+   Streptomycetales      15    67   37   0.22    0.18 |   6.7e-09   3.7e-10   2.2e-15 |  0.11-0.31     0.12-0.28   
+   joint test, balance differs across orders (naive  ): chi2 =   127.4 on 12 df, p = 2e-21
+   joint test, balance differs across orders (ptu    ): chi2 =   142.9 on 12 df, p = 1.6e-24
+   joint test, balance differs across orders (species): chi2 =   128.1 on 12 df, p = 1.5e-21
+   joint test, balance differs across orders (mob    ): chi2 =   116.1 on 12 df, p = 3.7e-19
+
+   the poles, head to head (ratio-of-ratios, clustered):
+   Pseudomonadales vs Bacillales        RoR   37.3   p PTU 4.2e-10   CI 12.0-116.3   p species 7.8e-07   CI 8.9-157.0
+   Pseudomonadales vs Streptomycetales  RoR   40.3   p PTU 3.8e-11   CI 13.5-120.7   p species 1.4e-07   CI 10.2-159.8
+   Pseudomonadales vs Enterobacterales  RoR    7.6   p PTU 0.00086   CI 2.3-25.2    p species 0.0048    CI 1.9-31.4
+   Rhizobiales vs Bacillales            RoR    5.1   p PTU 1.7e-05   CI 2.4-10.6    p species 3e-06     CI 2.6-10.0
+   Rhizobiales vs Streptomycetales      RoR    5.5   p PTU 3.7e-10   CI 3.2-9.3     p species 2.2e-15   CI 3.6-8.3
+
+=== C. does any of this depend on how size enters the model? ===
+   refit A and B with log(Mb) + log(Mb)^2, and with size-band dummies instead
+   (bands 50-100k, 100-200k, 200-500k, 500k-1M, >1M; type-specific in B).
+   cell = RR, then the LARGER of the PTU and species p-values (robust only if both hold)
+
+   A rCGC rate
+   order                           linear           quadratic               bands
+   Xanthomonadales      0.11  p<=0.031      0.13  p<=0.035      0.09  p<=0.011   
+   Bacillales           0.22  p<=1.4e-06    0.22  p<=1.8e-06    0.21  p<=3.1e-07 
+   Enterobacterales     0.36  p<=0.0034     0.43  p<=0.017      0.34  p<=0.0023  
+   Streptomycetales     0.46  p<=0.0064     0.47  p<=0.019      0.48  p<=0.05    
+   Rhodospirillales     0.65  p<=0.048      0.63  p<=0.023      0.62  p<=0.012   
+   Corynebacteriales    0.69  p<=0.28       0.74  p<=0.32       0.78  p<=0.41    
+   Clostridiales        0.77  p<=0.57       0.77  p<=0.57       0.77  p<=0.6     
+   Burkholderiales      0.89  p<=0.33       1.01  p<=0.94       1.19  p<=0.2     
+   Sphingomonadales     1.30  p<=0.12       1.28  p<=0.13       1.34  p<=0.069   
+   Pseudomonadales      1.34  p<=0.45       1.51  p<=0.26       1.37  p<=0.39    
+   Rhodobacterales      1.43  p<=0.11       1.50  p<=0.052      1.30  p<=0.21    
+   Micrococcales        1.50  p<=0.19       1.66  p<=0.094      1.63  p<=0.075   
+   Lactobacillales      1.85  p<=0.019      2.40  p<=8.7e-05    1.64  p<=0.028   
+
+   B balance
+   order                           linear           quadratic               bands
+   Pseudomonadales      7.39  p<=0.0033     7.59  p<=0.0027     7.97  p<=0.002   
+   Micrococcales        3.29  p<=0.043      3.39  p<=0.032      3.67  p<=0.023   
+   Rhodobacterales      1.57  p<=0.17       1.61  p<=0.13       1.71  p<=0.13    
+   Lactobacillales      1.53  p<=0.22       1.64  p<=0.11       1.54  p<=0.21    
+   Sphingomonadales     1.34  p<=0.29       1.34  p<=0.29       1.43  p<=0.22    
+   Clostridiales        1.02  p<=0.97       1.00  p<=1          1.07  p<=0.88    
+   Enterobacterales     0.97  p<=0.94       1.04  p<=0.93       1.05  p<=0.91    
+   Burkholderiales      0.85  p<=0.53       0.86  p<=0.54       0.94  p<=0.82    
+   Rhodospirillales     0.82  p<=0.49       0.82  p<=0.48       0.82  p<=0.47    
+   Corynebacteriales    0.74  p<=0.48       0.76  p<=0.51       0.83  p<=0.65    
+   Bacillales           0.20  p<=0.00025    0.20  p<=0.0002     0.21  p<=0.00046 
+   Streptomycetales     0.18  p<=5.4e-10    0.19  p<=4.4e-10    0.19  p<=3e-08   
+
+wrote derived/order_models_size_sensitivity.csv
+
+=== D. is the Pseudomonadales pole just the classic degradative plasmids? ===
+   11 Pseudomonadales plasmids carry a Naphthalene rule hit: NAH7, pWW0, pDTG1,
+   pND6-1, pNAH20, pWW53, pDK1 and kin - isolated and sequenced BECAUSE they degrade
+   aromatics, so the collection over-represents them. Refit B without them.
+   all                         n=143 rCGC:BGC 37:6 | RoR 7.39  p PTU 0.00055 CI 2.38-22.99  p species 0.0033  CI 1.95-28.07
+   minus naphthalene plasmids  n=132 rCGC:BGC 24:6 | RoR 4.83  p PTU 0.0074  CI 1.53-15.26  p species 0.014   CI 1.37-17.00
+   minus all P. putida         n=131 rCGC:BGC 25:6 | RoR 5.08  p PTU 0.0042  CI 1.67-15.46  p species 0.0099  CI 1.48-17.50
+
+=== E. third clustering: MOB-suite primary cluster (1414 clusters) ===
+   a term is robust only if p < 0.05 under PTU, species AND MOB clustering
+   model                term                                     RR     p PTU p species     p MOB  
+   A_rcgc_rate          Xanthomonadales                        0.11     0.024     0.031     0.024  robust
+   A_rcgc_rate          Bacillales                             0.22   1.4e-06   1.8e-08     1e-06  robust
+   A_rcgc_rate          Enterobacterales                       0.36    0.0019    0.0034   0.00078  robust
+   A_rcgc_rate          Streptomycetales                       0.46    0.0021    0.0064    0.0043  robust
+   A_rcgc_rate          Rhodospirillales                       0.65     0.031      0.04     0.048  robust
+   A_rcgc_rate          Sphingomonadales                       1.30      0.12     0.015      0.04  MOB only
+   A_rcgc_rate          Rhodobacterales                        1.43      0.11     0.029     0.042  MOB only
+   A_rcgc_rate          Lactobacillales                        1.85     0.019   0.00011      0.01  robust
+   B_rcgc_bgc_balance   Pseudomonadales                        7.39   0.00055    0.0033   0.00085  robust
+   B_rcgc_bgc_balance   Micrococcales                          3.29     0.043     0.033     0.041  robust
+   B_rcgc_bgc_balance   Bacillales                             0.20   1.7e-05     3e-06   0.00025  robust
+   B_rcgc_bgc_balance   Streptomycetales                       0.18   3.7e-10   2.2e-15   5.4e-10  robust
+   B_contrast           Pseudomonadales vs Bacillales         37.35   4.2e-10   7.8e-07   1.5e-08  robust
+   B_contrast           Pseudomonadales vs Streptomycetales   40.35   3.8e-11   1.4e-07   3.6e-10  robust
+   B_contrast           Pseudomonadales vs Enterobacterales    7.64   0.00086    0.0048   0.00088  robust
+   B_contrast           Rhizobiales vs Bacillales              5.05   1.7e-05     3e-06   0.00025  robust
+   B_contrast           Rhizobiales vs Streptomycetales        5.46   3.7e-10   2.2e-15   5.4e-10  robust
+
+wrote derived/order_models_clustered.csv (30 rows)

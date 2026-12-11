@@ -1,0 +1,6 @@
+# BiG-SCAPE 1.1.x (the local env reports 1.1.8; bioconda package 1.1.9), hmmer 3.4
+name: bigscape
+channels: [conda-forge, bioconda]
+dependencies:
+  - bigscape=1.1.9
+  - hmmer=3.4

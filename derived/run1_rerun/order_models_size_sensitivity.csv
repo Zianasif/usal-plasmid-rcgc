@@ -1,0 +1,76 @@
+model,order,size_spec,rr,p_ptu,p_species,p_mob
+A rCGC rate,Xanthomonadales,linear,0.107719,0.0242961,0.0312936,0.0244746
+A rCGC rate,Xanthomonadales,quadratic,0.132979,0.0331991,0.0347624,0.0341465
+A rCGC rate,Xanthomonadales,bands,0.0852663,0.010835,0.0102631,0.0110706
+A rCGC rate,Bacillales,linear,0.215547,1.35006e-06,1.82999e-08,1.04394e-06
+A rCGC rate,Bacillales,quadratic,0.222946,7.21467e-07,2.00944e-08,1.78987e-06
+A rCGC rate,Bacillales,bands,0.209623,1.21491e-07,6.5599e-10,3.13805e-07
+A rCGC rate,Enterobacterales,linear,0.36053,0.00187021,0.0033749,0.000776109
+A rCGC rate,Enterobacterales,quadratic,0.434169,0.00915735,0.0171026,0.0070158
+A rCGC rate,Enterobacterales,bands,0.343135,0.000550097,0.00233857,0.000424752
+A rCGC rate,Streptomycetales,linear,0.459019,0.0021224,0.00635524,0.00429478
+A rCGC rate,Streptomycetales,quadratic,0.473674,0.00569704,0.0189219,0.0149788
+A rCGC rate,Streptomycetales,bands,0.476287,0.0162161,0.0501541,0.0411837
+A rCGC rate,Rhodospirillales,linear,0.647073,0.0314802,0.0395013,0.047815
+A rCGC rate,Rhodospirillales,quadratic,0.632494,0.0139999,0.0142269,0.0231326
+A rCGC rate,Rhodospirillales,bands,0.623117,0.00550924,0.000893772,0.0122658
+A rCGC rate,Corynebacteriales,linear,0.692966,0.282598,0.249466,0.235874
+A rCGC rate,Corynebacteriales,quadratic,0.735137,0.316641,0.26691,0.260448
+A rCGC rate,Corynebacteriales,bands,0.779962,0.405833,0.290725,0.352524
+A rCGC rate,Clostridiales,linear,0.767473,0.439544,0.570681,0.547317
+A rCGC rate,Clostridiales,quadratic,0.769052,0.433912,0.56852,0.559079
+A rCGC rate,Clostridiales,bands,0.767971,0.444305,0.599086,0.572883
+A rCGC rate,Burkholderiales,linear,0.893879,0.325954,0.144672,0.141967
+A rCGC rate,Burkholderiales,quadratic,1.00783,0.943278,0.914687,0.922911
+A rCGC rate,Burkholderiales,bands,1.19277,0.198837,0.0823054,0.0862136
+A rCGC rate,Sphingomonadales,linear,1.29904,0.120183,0.0152785,0.0401612
+A rCGC rate,Sphingomonadales,quadratic,1.27778,0.129829,0.0216987,0.0566718
+A rCGC rate,Sphingomonadales,bands,1.33693,0.0691459,0.0137695,0.0405692
+A rCGC rate,Pseudomonadales,linear,1.33638,0.414974,0.453657,0.354221
+A rCGC rate,Pseudomonadales,quadratic,1.50772,0.217043,0.257186,0.198553
+A rCGC rate,Pseudomonadales,bands,1.36868,0.350279,0.38886,0.339003
+A rCGC rate,Rhodobacterales,linear,1.43158,0.110449,0.0285659,0.042151
+A rCGC rate,Rhodobacterales,quadratic,1.49869,0.052379,0.00964124,0.0214542
+A rCGC rate,Rhodobacterales,bands,1.30261,0.213497,0.11233,0.136955
+A rCGC rate,Micrococcales,linear,1.49739,0.194002,0.092515,0.143785
+A rCGC rate,Micrococcales,quadratic,1.66347,0.0935296,0.0340757,0.0746855
+A rCGC rate,Micrococcales,bands,1.62914,0.074561,0.0298286,0.0587933
+A rCGC rate,Lactobacillales,linear,1.85147,0.0193143,0.000111235,0.0104849
+A rCGC rate,Lactobacillales,quadratic,2.39682,8.70273e-05,4.28217e-07,5.16858e-05
+A rCGC rate,Lactobacillales,bands,1.63668,0.0284073,0.0012866,0.0215813
+B balance,Pseudomonadales,linear,7.39389,0.000548208,0.00328593,0.000845787
+B balance,Pseudomonadales,quadratic,7.58562,0.000311085,0.00270817,0.000542838
+B balance,Pseudomonadales,bands,7.96948,0.00030034,0.00199866,0.000505831
+B balance,Micrococcales,linear,3.28549,0.0425908,0.0327862,0.0414683
+B balance,Micrococcales,quadratic,3.38516,0.0321686,0.0262801,0.0314066
+B balance,Micrococcales,bands,3.66931,0.0231631,0.0179417,0.0223732
+B balance,Rhodobacterales,linear,1.57496,0.172893,0.073871,0.151086
+B balance,Rhodobacterales,quadratic,1.60793,0.134322,0.0565396,0.114239
+B balance,Rhodobacterales,bands,1.70779,0.128861,0.041784,0.109794
+B balance,Lactobacillales,linear,1.52803,0.206606,0.0488168,0.222852
+B balance,Lactobacillales,quadratic,1.64222,0.0961351,0.019554,0.108826
+B balance,Lactobacillales,bands,1.53695,0.200295,0.0304054,0.214316
+B balance,Sphingomonadales,linear,1.3431,0.263275,0.110167,0.28894
+B balance,Sphingomonadales,quadratic,1.34229,0.255945,0.108665,0.28517
+B balance,Sphingomonadales,bands,1.4318,0.18931,0.0582876,0.217158
+B balance,Clostridiales,linear,1.0177,0.9664,0.965269,0.965059
+B balance,Clostridiales,quadratic,1.00171,0.996655,0.996639,0.996541
+B balance,Clostridiales,bands,1.06565,0.883824,0.88051,0.880048
+B balance,Enterobacterales,linear,0.968296,0.941404,0.919895,0.937991
+B balance,Enterobacterales,quadratic,1.03817,0.926689,0.902736,0.924429
+B balance,Enterobacterales,bands,1.04838,0.906337,0.867224,0.905361
+B balance,Burkholderiales,linear,0.851419,0.527146,0.444101,0.446639
+B balance,Burkholderiales,quadratic,0.862037,0.540799,0.486644,0.45457
+B balance,Burkholderiales,bands,0.943019,0.823099,0.789175,0.790654
+B balance,Rhodospirillales,linear,0.821521,0.49013,0.250521,0.44903
+B balance,Rhodospirillales,quadratic,0.818175,0.477863,0.239864,0.436435
+B balance,Rhodospirillales,bands,0.819879,0.471523,0.245434,0.422291
+B balance,Corynebacteriales,linear,0.738901,0.481695,0.414617,0.467322
+B balance,Corynebacteriales,quadratic,0.761961,0.510632,0.445054,0.495072
+B balance,Corynebacteriales,bands,0.830834,0.653567,0.574802,0.640331
+B balance,Bacillales,linear,0.197969,1.65809e-05,3.01809e-06,0.00025043
+B balance,Bacillales,quadratic,0.199821,8.74747e-06,2.05391e-06,0.000196905
+B balance,Bacillales,bands,0.206166,3.80254e-05,2.67091e-06,0.00045563
+B balance,Streptomycetales,linear,0.183254,3.69379e-10,2.16862e-15,5.3772e-10
+B balance,Streptomycetales,quadratic,0.185736,2.36009e-10,5.75866e-15,4.38024e-10
+B balance,Streptomycetales,bands,0.194572,1.00499e-08,1.20369e-12,2.97595e-08

@@ -1,0 +1,6 @@
+# Prokka 1.14.6, as the 2023 BGC run. Exact build used: logs/env_build/prokka/plan.json
+name: prokka
+channels: [conda-forge, bioconda]
+dependencies:
+  - prokka=1.14.6=pl5321hdfd78af_5
+  - tbl2asn-forever=25.7.2f

@@ -1,0 +1,8 @@
+rules: 56 (strict 30, relaxed 21, loose 5)
+plasmids scored: 9168 of 9183
+region count rebuilt from protoclusters != JSON areas: 0 plasmids []
+EPS regions, strict  tier and stricter:   125 on  101 plasmids (1.10%), 0.14 per Mb
+EPS regions, relaxed tier and stricter:   204 on  153 plasmids (1.67%), 0.22 per Mb
+EPS regions, loose   tier and stricter:   497 on  305 plasmids (3.33%), 0.54 per Mb
+rule hits: 503, of which strict 128, relaxed 79, loose 296
+wrote /mnt/c/Users/ziana/OneDrive/Desktop/USAL Analysis/derived/eps/eps_protoclusters.csv, eps_counts.csv

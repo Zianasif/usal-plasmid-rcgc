@@ -1,0 +1,64 @@
+section,item,run2,run2_anchor,pmax_run2,pmax_run2_anchor,conclusion_changes
+headline,plasmids scored,9168,9168,,,
+headline,total rCGCs,1507,1178,,,
+headline,plasmids with >=1 rCGC,679,570,,,
+headline,rCGC/Mb overall,1.643,1.284,,,
+headline,"r(size, rCGC) >=50kb",0.852,0.834,,,
+headline,"r(rCGC/Mb, BGC/Mb) pooled >=50kb",0.07,0.055,,,
+headline,median stratum Pearson (sec. 1),0.027,0.012,,,
+headline,median stratum Spearman (sec. 1),0.085,-0.003,,,
+headline,size elasticity (sec. 4),1.39,1.48,,,
+size floor,<10kb,0,0,,,
+size floor,10-50kb,0.260162,0.219084,,,
+size floor,50-200kb,0.59639,0.424549,,,
+size floor,200kb-1Mb,2.01831,1.47894,,,
+size floor,>1Mb,3.2344,2.76634,,,
+rCGC count >=50kb,Rhizobiales,709,563,,,
+rCGC count >=50kb,Pseudomonadales,38,36,,,
+rCGC count >=50kb,Burkholderiales,233,200,,,
+rCGC count >=50kb,Bacillales,23,22,,,
+rCGC count >=50kb,Enterobacterales,91,82,,,
+rCGC count >=50kb,Streptomycetales,15,13,,,
+rCGC count >=50kb,Lactobacillales,50,21,,,
+A_rcgc_rate,Bacillales,0.215228,0.294087,1.31273e-06,0.000485981,False
+A_rcgc_rate,Burkholderiales,0.894163,0.940126,0.327226,0.698306,False
+A_rcgc_rate,Clostridiales,0.766564,0.820854,0.56898,0.566576,False
+A_rcgc_rate,Corynebacteriales,0.692553,0.43053,0.281598,0.00274029,True
+A_rcgc_rate,Enterobacterales,0.359827,0.482498,0.0033154,0.053563,True
+A_rcgc_rate,Lactobacillales,1.84752,1.17297,0.0196827,0.65165,True
+A_rcgc_rate,Micrococcales,1.49495,1.2714,0.195668,0.552141,False
+A_rcgc_rate,Pseudomonadales,1.37011,1.89601,0.408982,0.097652,False
+A_rcgc_rate,Rhodobacterales,1.40692,1.5096,0.13014,0.128997,False
+A_rcgc_rate,Rhodospirillales,0.646859,0.672874,0.0475959,0.0824298,True
+A_rcgc_rate,Sphingomonadales,1.29815,1.12507,0.120966,0.61878,False
+A_rcgc_rate,Streptomycetales,0.45882,0.518587,0.00639691,0.00825486,False
+A_rcgc_rate,Xanthomonadales,0.107504,0.160527,0.031178,0.0717482,True
+B_contrast,Pseudomonadales vs Bacillales,38.3481,38.8332,5.64267e-07,5.73841e-07,False
+B_contrast,Pseudomonadales vs Enterobacterales,7.844,8.0961,0.00407242,0.00352053,False
+B_contrast,Pseudomonadales vs Streptomycetales,41.3842,50.6338,9.73095e-08,2.15999e-08,False
+B_contrast,Rhizobiales vs Bacillales,5.05878,3.70482,0.000246683,0.00389201,False
+B_contrast,Rhizobiales vs Streptomycetales,5.45929,4.83064,5.39466e-10,6.15095e-08,False
+B_rcgc_bgc_balance,Bacillales,0.197676,0.269918,0.000246683,0.00389201,False
+B_rcgc_bgc_balance,Burkholderiales,0.851689,0.895628,0.527765,0.607911,False
+B_rcgc_bgc_balance,Clostridiales,1.0165,1.08793,0.968672,0.83493,False
+B_rcgc_bgc_balance,Corynebacteriales,0.73846,0.459004,0.480697,0.0356044,True
+B_rcgc_bgc_balance,Enterobacterales,0.966408,1.29467,0.937859,0.553215,False
+B_rcgc_bgc_balance,Lactobacillales,1.52477,0.967081,0.225139,0.950283,False
+B_rcgc_bgc_balance,Micrococcales,3.28015,2.78761,0.0428866,0.107277,True
+B_rcgc_bgc_balance,Pseudomonadales,7.58051,10.4818,0.00275138,0.000529572,False
+B_rcgc_bgc_balance,Rhodobacterales,1.54783,1.65978,0.190341,0.152906,False
+B_rcgc_bgc_balance,Rhodospirillales,0.82125,0.854171,0.489346,0.603581,False
+B_rcgc_bgc_balance,Sphingomonadales,1.34218,1.16292,0.290129,0.610875,False
+B_rcgc_bgc_balance,Streptomycetales,0.183174,0.207012,5.39466e-10,6.15095e-08,False
+substrate share,Lactobacillales / Amino-acid,0.1014,0.2121,,,
+substrate share,Lactobacillales / Aromatic,0.087,0,,,
+substrate share,Sphingomonadales / Amino-acid,0.12,0.2,,,
+substrate share,Rhizobiales / Amine,0.0725,0,,,
+substrate share,Sphingomonadales / Aromatic,0.3067,0.2444,,,
+substrate share,Burkholderiales / Aromatic,0.3931,0.3318,,,
+substrate share,Sphingomonadales / Carbohydrate,0.2133,0.1556,,,
+substrate share,Rhodobacterales / Aromatic,0.3108,0.3684,,,
+substrate share,Rhizobiales / Organic-acid,0.3439,0.3991,,,
+substrate share,Rhodospirillales / Carbohydrate,0.1884,0.2407,,,
+substrate share,Rhodobacterales / Amine,0.0676,0.0175,,,
+substrate share,Pseudomonadales / Aromatic,0.6364,0.5968,,,

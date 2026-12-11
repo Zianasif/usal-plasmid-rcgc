@@ -2,13 +2,13 @@
 import json, os, csv, math
 import numpy as np, pandas as pd, statsmodels.api as sm
 
-WORK = "/home/zian/usal-plasmids/work/rhizo"
-BASE = "/mnt/c/Users/ziana/OneDrive/Desktop/USAL Analysis/"
-MT   = BASE + "derived/plasmid_master_table_ptu.csv"
+from usal_paths import RHIZO1 as WORK, derived, rcgc_keep
+MT   = derived("plasmid_master_table_ptu.csv")
+KEEP = rcgc_keep()   # None = count every rCGC (the default); else the KOfam-filtered set
 
 meta = pd.read_csv(MT)
 # host range: clean Arabic strays (4->IV, 6->VI) noted in Redondo-Salvo Supp Data 2
-meta["host_range_rs"] = meta["host_range_rs"].astype(str).replace(
+meta["host_range_rs"] = meta["host_range_rs"].fillna("").astype(str).replace(
     {"4": "IV", "6": "VI", "nan": ""})
 
 rec = []
@@ -19,11 +19,16 @@ for acc in meta["accession"]:
     d = json.load(open(js))
     n, core, prods = 0, 0, []
     for r in d.get("records", []):
-        for a in r.get("areas", []):
+        for i, a in enumerate(r.get("areas", []), 1):     # i = the regionNNN of the GBK
+            kept = [p for p in a.get("products") or []
+                    if KEEP is None or (acc, i, p) in KEEP]
+            if not kept:
+                continue
             n += 1
-            prods.extend(a.get("products") or [])
+            prods.extend(kept)
             for pc in a.get("protoclusters", {}).values():
-                core += pc["core_end"] - pc["core_start"]
+                if pc["product"] in kept:
+                    core += pc["core_end"] - pc["core_start"]
     rec.append((acc, n, core, ";".join(sorted(set(prods)))))
 
 r = pd.DataFrame(rec, columns=["accession", "n_rcgc", "rcgc_core_bp", "rcgc_rules"])
@@ -31,6 +36,8 @@ df = meta.merge(r, on="accession")
 df["mb"] = df["size_bp"] / 1e6
 
 print("=== coverage ===")
+if KEEP is not None:
+    print("  rCGC filter (USAL_RCGC_KEEP): %d rule calls kept" % len(KEEP))
 print("  plasmids in dataset      :", len(df))
 print("  scored                   :", int(df["n_rcgc"].notna().sum()))
 print("  not scored (too short)   :", int(df["n_rcgc"].isna().sum()),
@@ -43,7 +50,7 @@ print("  plasmids with >=1 rCGC   : %d (%.1f%%)" % ((d.n_rcgc > 0).sum(), 100*(d
 print("  plasmids with >=1 BGC    : %d (%.1f%%)" % ((d.n_bgc > 0).sum(), 100*(d.n_bgc > 0).mean()))
 print("  overall rCGC/Mb %.3f   BGC/Mb %.3f" % (d.n_rcgc.sum()/d.mb.sum(), d.n_bgc.sum()/d.mb.sum()))
 
-d.to_csv(BASE + "derived/rcgc_counts_full.csv", index=False)
+d.to_csv(derived("rcgc_counts_full.csv"), index=False)
 
 print("\n=== 1. size floor, whole dataset ===")
 bands = [(0,10e3,"<10kb"),(10e3,50e3,"10-50kb"),(50e3,200e3,"50-200kb"),
@@ -75,6 +82,14 @@ for o, g in sorted(keep.groupby("order"), key=lambda kv: -kv[1].n_rcgc.sum()/kv[
           % (o[:20], len(g), g.mb.sum(), g.n_rcgc.sum(),
              g.n_rcgc.sum()/g.mb.sum(), g.n_bgc.sum()/g.mb.sum()))
 
+def _exp(v):
+    """exp() for printing: an order with no rCGCs (separation) has a coefficient near -inf
+    and a huge SE, so exp(b + 1.96 se) overflows. Before 2026-12-09 that crashed the script
+    here, after rcgc_counts_full.csv was written; the superseded NB section never printed.
+    The order models are in order_models_clustered.py, which drops such orders."""
+    return math.exp(v) if v < 700 else float("inf")
+
+
 def nb(data, formula_cols, ref=None, label=""):
     """Negative binomial, log(Mb) offset -> coefficients are log rate ratios per Mb."""
     y = data["n_rcgc"].values.astype(float)
@@ -94,13 +109,16 @@ def nb(data, formula_cols, ref=None, label=""):
         b, se = m.params[i], m.bse[i]
         p = m.pvalues[i]
         print("   %-24s %8.2f %8.3g   %.2f-%.2f"
-              % (nm[:24], math.exp(b), p, math.exp(b-1.96*se), math.exp(b+1.96*se)))
+              % (nm[:24], _exp(b), p, _exp(b-1.96*se), _exp(b+1.96*se)))
     print("   alpha (overdispersion) = %.3f" % m.params[-1])
 
 print("\n=== 4. order effects adjusted for size (NB regression) ===")
 nb(keep, ["order"], ref="Rhizobiales", label="rCGC ~ order")
 
 print("\n=== 5. THE MOBILITY QUESTION: rCGC vs PTU host-range grade ===")
+print("    NAIVE: every plasmid counted as independent. Plasmids of one PTU are near-copies,")
+print("    so these p-values are far too small. analyse4.py clusters on PTU and the trend")
+print("    does not survive: docs/FINDINGS.md, 'mobility thesis not answerable'.")
 hr = big[big.host_range_rs.isin(["I","II","III","IV","V","VI"])].copy()
 print("%-6s %6s %8s %7s %9s %9s %10s" % ("grade","n","Mb","rCGC","rCGC/Mb","BGC/Mb","%w/rCGC"))
 order_g = ["I","II","III","IV","V","VI"]
