@@ -15,7 +15,7 @@ MOB host range is not used in the models anyway (FINDINGS uses Redondo-Salvo's).
 
 Batches are dealt round-robin by size, so each holds a similar number of megabases.
 Results are split back into one folder per plasmid, work/mobsuite/<ACC>/ (the layout of
-run_mobsuite_one.sh and of the Nextflow store):
+the Nextflow MOBSUITE store, modules/optional.nf):
   mobtyper_results.txt  (sample_id = accession)   biomarkers.txt   mge.txt (only if any)
   batch.txt             which batch, and that --multi was used
 Each folder is written as <ACC>.tmp and renamed, so a killed run leaves nothing that

@@ -24,7 +24,7 @@ command -v micromamba >/dev/null || { echo "no micromamba at /home/zian/opt/bin"
 # The earlier batch scripts write into the same stores (work/prokka, work/rhizo_prokka).
 # Two writers on one folder corrupt it, so wait for them unless this is the test profile,
 # which annotates into its own store.
-if [[ " $* " != *" -profile test "* ]] && pgrep -f -E "run_annotation_batch.sh|run_prokka.py|run_rhizo_prokka_one.sh" >/dev/null; then
+if [[ " $* " != *" -profile test "* ]] && pgrep -f -E "run_annotation_batch.sh|run_prokka.py|run_smash_one.sh run2" >/dev/null; then
     echo "The batch annotation (scripts/run_annotation_batch.sh) is still running and writes into"
     echo "the same stores. Wait for it, or stop it: pkill -f run_annotation_batch.sh; pkill -f run_prokka.py"
     echo "(-profile test is safe meanwhile.)"

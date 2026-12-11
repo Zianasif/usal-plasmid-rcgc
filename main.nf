@@ -9,15 +9,16 @@
 //   2  annotate   Prokka -> rhizoSMASH run 2 on its gene calls; checks vs 2023 and run 1
 //   3  validate   KofamScan on rCGC-region proteins           (needs the KOfam database)
 //   4  mobility   MOB-suite mob_typer per plasmid             (needs the MOB-suite database)
-//   +  BiG-SCAPE  feasibility test on ~100 rCGC regions       (--bigscape true)
+// Later stages (BiG-SCAPE families, mobility models, audit, epsSMASH) run as scripts:
+// see scripts/README.md.
 
 include { VERIFY_FASTA; BUILD_MASTER; MERGE_PTU; RECOVER_BGC } from './modules/inputs'
 include { RHIZOSMASH as RHIZO_RUN1; RHIZOSMASH as RHIZO_RUN2 } from './modules/rhizosmash'
 include { PROKKA } from './modules/prokka'
-include { VALIDATE_RUN1; COUNT_RUN1; RUN1_REPORTS; ORDER_MODELS; SUBSTRATE_PROFILES;
+include { VALIDATE_RUN1; COUNT_RUN1; ORDER_MODELS; SUBSTRATE_PROFILES;
           CHECK_VS_2023; COMPARE_RUNS } from './modules/analysis'
 include { KOFAM_PREPARE as KOFAM_PREPARE_RUN1; KOFAM_PREPARE as KOFAM_PREPARE_RUN2 } from './modules/analysis'
-include { KOFAMSCAN; MOBSUITE; SELECT_BIGSCAPE; BIGSCAPE } from './modules/optional'
+include { KOFAMSCAN; MOBSUITE } from './modules/optional'
 
 // Prokka writes these into GenBank source fields: keep them to safe characters.
 // (Same rule as scripts/run_prokka.py, so adopted and new outputs agree.)
@@ -81,7 +82,6 @@ workflow {
     COUNT_RUN1(rhizo1, master_ptu, code(['analyse.py']))
     counts = COUNT_RUN1.out.counts
     if (params.analysis) {
-        RUN1_REPORTS(counts, code(['analyse2.py', 'analyse3.py', 'analyse4.py']))
         ORDER_MODELS(counts, code(['order_models_clustered.py']))
         SUBSTRATE_PROFILES(rhizo1, counts, code(['substrate_profiles.py']))
         KOFAM_PREPARE_RUN1('run1', rhizo1, code(['kofam_prepare.py']))
@@ -114,10 +114,5 @@ workflow {
 
     if (params.mobsuite_db) {
         MOBSUITE(chain.map { m, fa -> tuple(m.id, fa) }, file(params.mobsuite_db, checkIfExists: true))
-    }
-
-    if (params.bigscape) {
-        SELECT_BIGSCAPE(rhizo1, code(['select_bigscape_subset.py']))
-        BIGSCAPE(SELECT_BIGSCAPE.out.gbks, file(params.pfam_dir, checkIfExists: true))
     }
 }

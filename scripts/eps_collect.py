@@ -1,6 +1,6 @@
 """Collect epsSMASH results (phase 2, Q7) into derived tables.
 
-Reads work/epssmash/<ACC>/<ACC>.json (scripts/run_epssmash_one.sh: Prokka gene calls,
+Reads work/epssmash/<ACC>/<ACC>.json (scripts/run_smash_one.sh eps: Prokka gene calls,
 --minimal, strictness "loose") and the rule files of the installed epsSMASH, which say
 which tier each rule belongs to. Writes, under derived/eps/:
 

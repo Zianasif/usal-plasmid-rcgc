@@ -50,10 +50,10 @@ test those results rather than assume them.
 - **Why Prokka, not Bakta.** Prokka 1.14.6 is exactly what the 2023 paper ran before
   antiSMASH. Using it puts the rCGCs on the **same gene calls as Zaki's BGCs**: same DNA,
   same genes, two detectors. That removes the gene-caller objection to the core
-  comparison. Its database ships with the package, and it needs little RAM. Bakta
-  (`scripts/run_bakta.py`, `fetch_annotation_dbs.sh`) remains written and ready. It is
+  comparison. Its database ships with the package, and it needs little RAM. Bakta is
   the better general annotator, but its 32 GB database is not practical on the current
-  connection. Use it later, e.g. for the biodegradation project.
+  connection. Use it later, e.g. for the biodegradation project; its scripts were
+  removed 2026-12-11; recover from commit 371e3ba if needed.
 - **Measured, not assumed:** `scripts/check_prokka_vs_2023.py` compares our CDS calls
   with Zaki's inside his 2023 BGC regions: exact, same stop codon, or missing.
 - **One run per plasmid**: Prodigal trains on its input.
@@ -106,7 +106,7 @@ test those results rather than assume them.
 ### 2. Detection: rhizoSMASH run 2
 
 rhizoSMASH reads Prokka's GenBank with `--genefinding-tool none`, so it uses Prokka's gene
-calls instead of making its own (`scripts/run_rhizo_prokka_one.sh`). Output
+calls instead of making its own (`scripts/run_smash_one.sh run2`). Output
 `work/rhizo_prokka/<ACC>/`.
 
 **Run 1 vs run 2 is the gene-caller sensitivity test.** Per plasmid: region counts,
@@ -163,14 +163,14 @@ What it is for:
 
 ### 5. Families: BiG-SCAPE
 
-Staged since 2026-12-04 (`scripts/run_bigscape_subset.sh`, 104 clusters in four
+Staged since 2026-12-04 (`scripts/run_bigscape.sh`, 104 clusters in four
 complete rule groups). The question is whether BiG-SCAPE, which is built around
 biosynthetic domains, groups catabolic clusters by real homology or dumps them as
 "no biosynthetic genes". Run it on run-2 GBKs once those exist. If it fails, rCGC
 families need another approach, e.g. clustering on shared KOs or protein identity.
 
 **Run 2026-12-10** on the run-2 subset (105 clusters; FINDINGS 9). On run 2,
-`select_bigscape_subset.py` must read the rule from the protocluster features only:
+`select_bigscape_subset.py` (removed 2026-12-11; recover from commit 371e3ba if needed) must read the rule from the protocluster features only:
 Prokka gives every CDS a `/product=` too, and a whole-file search matched nothing. Fixed;
 on run 1 the fixed script reproduces the original 104-cluster manifest byte for byte.
 `BIGSCAPE_CORES` sets the core count (default 6).
@@ -207,7 +207,7 @@ once it exists.
   --minimal`, strictness loose). Strict, relaxed and loose tiers are recovered from the
   rule files.
 - Commands, in order:
-  1. `scripts/run_epssmash_one.sh`, one call per plasmid;
+  1. `scripts/run_smash_one.sh eps`, one call per plasmid;
   2. `scripts/eps_collect.py`;
   3. `scripts/eps_analysis.py`.
 - The 15 plasmids with no Prokka CDS fail by design.
@@ -251,15 +251,12 @@ is the connection, not WSL.** At those rates the Bakta env takes hours and the 3
 database takes days. Nothing was half-installed: the interrupted env was removed.
 
 This is why annotation switched to Prokka, whose database ships with its package. The
-Bakta route stays scripted for a better connection:
+Bakta scripts were removed 2026-12-11; recover from commit 371e3ba if needed. The other databases:
 ```bash
-bash scripts/setup_annotation_envs.sh            # envs only; restartable, packages cached
 bash scripts/fetch_annotation_dbs.sh kofam       # KEGG profiles + ko_list
 bash scripts/fetch_annotation_dbs.sh mobsuite
-bash scripts/fetch_annotation_dbs.sh bakta-light # 1.3 GB: lets the workflow be tested
-bash scripts/fetch_annotation_dbs.sh bakta-full  # 32 GB -> 84 GB; resumable, md5-checked
 ```
 Every download resumes after a drop and is checked against the publisher's md5 before
-unpacking. Options: run it on a faster connection (e.g. the university network), fetch
+unpacking. Options for Bakta later: run it on a faster connection (e.g. the university network), fetch
 the database elsewhere and copy it over, or run the annotation stage on a server, which
 also removes the 7.6 GB RAM limit.

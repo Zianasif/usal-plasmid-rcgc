@@ -8,6 +8,8 @@
   llf = coeff + size*np.log(prob) + endog*np.log(1-prob)
 /home/zian/.local/lib/python3.12/site-packages/statsmodels/base/model.py:607: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
   warnings.warn("Maximum Likelihood optimization failed to "
+/home/zian/.local/lib/python3.12/site-packages/statsmodels/base/model.py:595: HessianInversionWarning: Inverting hessian failed, no bse or cov_params available
+  warnings.warn('Inverting hessian failed, no bse or cov_params '
 === coverage ===
   rCGC filter (USAL_RCGC_KEEP): 1570 rule calls kept
   plasmids in dataset      : 9183
@@ -78,7 +80,7 @@ rCGC ~ order  (NB, offset=log Mb, reference = Rhizobiales, n=3563)
 
 === 5. THE MOBILITY QUESTION: rCGC vs PTU host-range grade ===
     NAIVE: every plasmid counted as independent. Plasmids of one PTU are near-copies,
-    so these p-values are far too small. analyse4.py clusters on PTU and the trend
+    so these p-values are far too small. Follow-up C clusters on PTU and the trend
     does not survive: docs/FINDINGS.md, 'mobility thesis not answerable'.
 grade       n       Mb    rCGC   rCGC/Mb    BGC/Mb    %w/rCGC
 I         523    122.4     241      1.97      1.61      10.9%
@@ -99,3 +101,192 @@ rCGC ~ host range grade  (NB, offset=log Mb, reference = I, n=1716)
 
    ordinal trend across grades I->VI:
    RR per grade step = 0.736   p = 2.11e-07   95% CI 0.655-0.826
+
+
+######## A. independence within order; catabolic vs biosynthetic; host range (was analyse2.py). ########
+=== A. independence, done honestly ===
+Across the whole dataset, orders differ in BOTH rates, so taxonomy induces
+correlation. The independence test has to be WITHIN order.
+
+  pooled (>=50kb): Pearson r(rCGC/Mb, BGC/Mb) = +0.057  Spearman = +0.335
+  within-order (order mean removed): Pearson = +0.010  Spearman = +0.204
+
+  per-order Pearson r(rCGC/Mb, BGC/Mb), orders with n>=80:
+     Bacillales           n= 397  r = +0.010
+     Burkholderiales      n= 166  r = +0.043
+     Corynebacteriales    n=  94  r = +0.011
+     Enterobacterales     n=1429  r = +0.055
+     Lactobacillales      n= 206  r = +0.045
+     Pseudomonadales      n= 143  r = -0.066
+     Rhizobiales          n= 413  r = -0.029
+     Rhodobacterales      n= 148  r = -0.122
+     Rhodospirillales     n=  89  r = +0.496
+
+=== B. the catabolic-vs-biosynthetic axis ===
+ratio of rCGC/Mb to BGC/Mb per order (>=50kb, n>=40)
+   order                    n       Mb   rCGC/Mb    BGC/Mb    ratio
+   Spirochaetales          64      5.0      0.00      0.00      inf
+   Thiotrichales           44      4.7      0.00      0.00      inf
+   Xanthomonadales         63      6.6      0.15      0.00      inf
+   Pseudomonadales        143     17.9      2.06      0.33     6.17
+   Micrococcales           51      7.1      1.70      0.85     2.00
+   Rhizobiales            413    241.0      2.56      2.05     1.25
+   Burkholderiales        166     80.6      2.71      2.17     1.25
+   Sphingomonadales        78     20.6      2.33      1.89     1.23
+   Rhodobacterales        148     25.1      1.99      1.72     1.16
+   Lactobacillales        206     20.0      2.40      2.20     1.09
+   Rhodospirillales        89     33.6      1.55      1.58     0.98
+   Clostridiales           54      9.1      1.10      1.43     0.77
+   Enterobacterales      1429    174.1      0.51      0.68     0.75
+   Corynebacteriales       94     21.9      1.10      1.83     0.60
+   Streptomycetales        49     13.5      1.11      4.94     0.22
+   Bacillales             397     62.5      0.37      2.05     0.18
+   Vibrionales             75     10.3      0.00      0.68     0.00
+
+C. rCGC ~ order  (NB, offset=log Mb, ref=Rhizobiales, n=3380)
+   term                        RR          p         95% CI
+   Bacillales                0.14        nan   nan-nan
+   Burkholderiales           1.06        nan   nan-nan
+   Clostridiales             0.43        nan   nan-nan
+   Corynebacteriales         0.43        nan   nan-nan
+   Enterobacterales          0.20        nan   nan-nan
+   Lactobacillales           0.94        nan   nan-nan
+   Micrococcales             0.66        nan   nan-nan
+   Pseudomonadales           0.80        nan   nan-nan
+   Rhodobacterales           0.78        nan   nan-nan
+   Rhodospirillales          0.60        nan   nan-nan
+   Sphingomonadales          0.91        nan   nan-nan
+   Streptomycetales          0.43        nan   nan-nan
+   Xanthomonadales           0.06        nan   nan-nan
+   excluded (zero rCGCs observed): Spirochaetales, Thiotrichales, Vibrionales
+   alpha = 0.000
+
+=== D. THE MOBILITY QUESTION: rCGC vs PTU host-range grade ===
+   grade       n       Mb    rCGC   rCGC/Mb    BGC/Mb   %w/rCGC
+   I         523    122.4     241      1.97      1.61     10.9%
+   II        556    157.8     331      2.10      1.93     23.7%
+   III       398     44.9      14      0.31      0.40      3.5%/home/zian/.local/lib/python3.12/site-packages/statsmodels/base/model.py:595: HessianInversionWarning: Inverting hessian failed, no bse or cov_params available
+  warnings.warn('Inverting hessian failed, no bse or cov_params '
+/home/zian/.local/lib/python3.12/site-packages/statsmodels/base/model.py:607: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
+  warnings.warn("Maximum Likelihood optimization failed to "
+/home/zian/.local/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:3023: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/home/zian/.local/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:3024: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/home/zian/.local/lib/python3.12/site-packages/pandas/core/nanops.py:1673: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  return spearmanr(a, b)[0]
+
+   IV        132     15.7       1      0.06      0.00      0.8%
+   V          79     11.7       1      0.09      0.09      1.3%
+   VI         28      2.1      10      4.88      0.00     35.7%
+
+   rCGC ~ host range grade  (NB, offset=log Mb, ref=I, n=1716)
+   term                        RR          p         95% CI
+   II                        1.14       0.19   0.94-1.39
+   III                       0.19   2.63e-09   0.11-0.32
+   IV                        0.04    0.00112   0.01-0.27
+   V                         0.05    0.00306   0.01-0.37
+   VI                        2.88    0.00184   1.48-5.62
+   alpha = 0.205
+   ordinal trend I->VI, all orders             RR/step = 0.736  p = 2.11e-07  CI 0.655-0.826  (n=1716)
+   ordinal trend I->VI, excluding Rhizobiales  RR/step = 0.597  p = 2.58e-11  CI 0.513-0.694  (n=1520)
+
+
+######## B. host range vs plasmid size; independence in order x size strata (was analyse3.py). ########
+=== 1. is the host-range trend just plasmid size again? ===
+mean plasmid size by grade:
+   grade I   n= 523  mean     234 kb  median      93 kb
+   grade II  n= 556  mean     284 kb  median     182 kb
+   grade III n= 398  mean     113 kb  median      95 kb
+   grade IV  n= 132  mean     119 kb  median      96 kb
+   grade V   n=  79  mean     148 kb  median     154 kb
+   grade VI  n=  28  mean      73 kb  median      73 kb
+
+rCGC/Mb by grade WITHIN size band (the honest test):
+   band             grade I    grade II   grade III    grade IV     grade V    grade VI
+   50-200kb      n=432 0.02  n=326 0.59  n=353 0.21  n=111 0.10   n=75 0.09   n=28 4.88
+   200kb-1Mb      n=54 2.37  n=198 1.94   n=45 0.59   n=21 0.00    n=4 0.00           -
+   >1Mb           n=37 3.09   n=32 3.46           -           -           -           -
+
+=== 2. models with log(size) as a FREE covariate, not a fixed offset ===
+(rCGC/Mb rises super-linearly with size, so a log-Mb offset under-corrects)
+   term                RR          p         95% CI
+   II                1.37        nan   nan-nan
+   III               0.58        nan   nan-nan
+   IV                0.11        nan   nan-nan
+   V                 0.15        nan   nan-nan
+   VI               14.02        nan   nan-nan
+   log_mb            5.48        nan   nan-nan
+
+=== 3. presence/absence (logistic) - robust to zero inflation ===
+   term                OR          p         95% CI
+   II                1.57      0.123   0.89-2.77
+   III               1.06      0.883   0.50-2.25
+   IV                0.16     0.0815   0.02-1.26
+   V                 0.26      0.194   0.03-1.99
+   VI               90.51   1.09e-17   32.27-253.82
+   log_mb           15.77   8.22e-48   10.87-22.88
+
+=== 4. what are the 28 grade-VI plasmids? ===
+   n=28, 2.1 Mb, 10 rCGCs, 10 with >=1
+                    n        mb  rcgc
+order                                
+Burkholderiales    20  1.571511    10
+Corynebacteriales   2  0.112532     0
+Enterobacterales    1  0.053423     0
+Pseudomonadales     1  0.076494     0
+Xanthomonadales     4  0.236226     0
+   PTUs: PTU-P1, PTU-Xan12
+
+=== 5. independence within order AND size band ===
+   order                band            n   Pearson   Spearman
+   Enterobacterales     50-200kb     1248    -0.015     -0.004
+   Bacillales           50-200kb      301    +0.002     +0.085
+   Rhizobiales          200kb-1Mb     247    +0.082     +0.156
+   Enterobacterales     200kb-1Mb     181    +0.419     +0.453
+   Lactobacillales      50-200kb      181    +0.015     +0.162
+   Pseudomonadales      50-200kb      125    -0.062     -0.068
+   Rhodobacterales      50-200kb      106    -0.088     -0.073
+   Bacillales           200kb-1Mb      96    +0.013     -0.003
+   Burkholderiales      50-200kb       90    -0.092     -0.096
+   Rhizobiales          50-200kb       90    -0.021     -0.066
+   Rhizobiales          >1Mb           76    +0.190     +0.212
+   Corynebacteriales    50-200kb       66    +0.039     +0.091
+   Spirochaetales       50-200kb       64      +nan       +nan
+   Vibrionales          50-200kb       61      +nan       +nan
+   Xanthomonadales      50-200kb       54      +nan       +nan
+   Burkholderiales      200kb-1Mb      51    +0.225     +0.293
+   Rhodospirillales     50-200kb       48      +nan       +nan
+   Sphingomonadales     50-200kb       47    -0.029     -0.048
+   Micrococcales        50-200kb       45    -0.102     -0.110
+   Thiotrichales        50-200kb       44      +nan       +nan
+   Clostridiales        50-200kb       41    +0.265     +0.519
+   Rhodobacterales      200kb-1Mb      41    -0.296     -0.368
+   median across strata: Pearson +0.002   Spearman -0.003
+
+
+######## C. PTU pseudo-replication: the host-range trend, clustered on PTU (was analyse4.py). ########
+=== pseudo-replication: how clustered are plasmids within PTUs? ===
+   PTUs represented: 145 across 1716 plasmids
+   largest PTUs: PTU-I1(n=101), PTU-C(n=77), PTU-FE(n=72), PTU-E2(n=57), PTU-FK1(n=56), PTU-L/M(n=52)
+   plasmids in PTUs of size>=10: 1257 (73%)
+
+=== host-range trend, COLLAPSED TO ONE ROW PER PTU ===
+   (each PTU contributes once: summed rCGCs over summed Mb)
+   grade     nPTU  nPlasmid       Mb      rCGC   rCGC/Mb %PTU w/rCGC
+   I           66       521    122.2       241      1.97       9.1%
+   II          42       556    157.8       331      2.10      35.7%
+   III         25       385     43.5        14      0.32      24.0%
+   IV           8       130     15.3         1      0.07      12.5%
+   V            2        78     11.4         1      0.09      50.0%
+   VI           2        28      2.1        10      4.88      50.0%
+
+=== grade VI without PTU-P1 (the 20 near-identical Burkholderiales) ===
+   PTU-P1       n=25  1.88 Mb  rCGC=10  rate=5.33/Mb
+   PTU-Xan12    n= 3  0.17 Mb  rCGC=0  rate=0.00/Mb
+   -> grade VI rests on ONE PTU. As independent evidence: n=1, not 28.
+
+=== cluster-robust test of the I/II vs III-V contrast ===
+   narrow(I/II vs III-VI)   RR=  2.08  p=0.195      95% CI 0.69-6.30
+   log_mb                   RR=  5.14  p=7.24e-31   95% CI 3.90-6.79
+   (Poisson, SEs clustered on PTU, n=1716 plasmids in 145 PTUs)

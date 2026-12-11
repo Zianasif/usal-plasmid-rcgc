@@ -16,7 +16,7 @@ eval "$(/home/zian/opt/bin/micromamba shell hook -s bash)"
 micromamba activate rhizosmash
 ```
 
-`scripts/run_one.sh` calls `micromamba run -n rhizosmash` directly, so it works from any
+`scripts/run_smash_one.sh` calls `micromamba run -n rhizosmash` directly, so it works from any
 shell without activating first.
 
 ## The environment
@@ -48,10 +48,10 @@ checksum-matches an existing file and skips re-downloading it.
 ## Running rhizoSMASH
 
 ```bash
-scripts/run_one.sh /home/zian/usal-plasmids/raw/extracted/fasta_final_filtered/<ACC>.fasta
+scripts/run_smash_one.sh run1 <ACC>      # or a path to <ACC>.fasta
 ```
 
-Per plasmid, the script runs:
+Per plasmid, the script runs (modes `run2` and `eps`: below and in the script's header):
 
 ```
 rhizosmash <fasta> --genefinding-tool prodigal --databases <db> \
@@ -77,7 +77,7 @@ Flag notes, all verified against the source:
 Batch, 6 workers:
 
 ```bash
-xargs -P 6 -n 1 scripts/run_one.sh < filelist.txt
+xargs -P 6 -n 1 scripts/run_smash_one.sh run1 < filelist.txt
 ```
 
 `-P 6`, not 12: each worker holds HMM profiles in memory and 7.6 GB is the real limit.
@@ -122,47 +122,22 @@ the profile. Untagged genes are flank padding. A gene can carry several `/gene_f
 qualifiers, so parse them as a list (`scripts/kofam_prepare.py` does). Run 1 has 5,058
 core, 8,012 additional and 23,891 flank genes across its 1,506 regions.
 
-## Annotation phase: Bakta, KofamScan, MOB-suite
+## Annotation phase: KofamScan, MOB-suite
 
-Environments: `bash scripts/setup_annotation_envs.sh`. Databases, separately and on a good
-connection: `bash scripts/fetch_annotation_dbs.sh <bakta-full|bakta-light|kofam|mobsuite|all>`.
-**One environment per tool**
-(`bakta`, `kofamscan`, `mobsuite`), separate from `rhizosmash` and `bigscape`. The
-validated rhizoSMASH env must never be touched, and MOB-suite pins old dependencies that
-clash with the others.
+Environments from `envs/kofamscan.yml` and `envs/mobsuite.yml` (or `scripts/install_env.sh`
+on a bad connection). Databases, separately and on a good connection:
+`bash scripts/fetch_annotation_dbs.sh <kofam|mobsuite|all>`. **One environment per tool**,
+separate from `rhizosmash` and `bigscape`. The validated rhizoSMASH env must never be
+touched, and MOB-suite pins old dependencies that clash with the others.
 
 **Memory is the constraint on this machine.** WSL sees 7.6 GB of the host's 15.7 GB, with
-2 GB swap. Bakta's docs state no RAM figure, and its DIAMOND searches against the full
-database are the likely peak. So peak RAM is measured on a real plasmid before choosing
-the full DB and the degree of parallelism. If it does not fit, the options are to give WSL
-more memory or to fall back to the light DB. To give WSL more memory, write
-`C:\Users\ziana\.wslconfig` with `[wsl2]` / `memory=12GB` / `swap=16GB`, then run
-`wsl --shutdown` from Windows. That restart kills every running WSL job, so do it between
-batches.
+2 GB swap. To give WSL more memory, write `C:\Users\ziana\.wslconfig` with `[wsl2]` /
+`memory=12GB` / `swap=16GB`, then run `wsl --shutdown` from Windows. That restart kills
+every running WSL job, so do it between batches.
 
-### Bakta
-
-Run per plasmid by `scripts/run_bakta.py` (restartable; `--jobs`, `--threads`,
-`--limit`, `--only`). Never batch unrelated plasmids into one run: Pyrodigal trains on its
-input. Per plasmid it passes:
-- a replicon table (`<ACC> <ACC> p <c|l> <name>`), so the accession is the sequence ID and
-  circular plasmids get origin-spanning genes;
-- `--complete --keep-contig-headers --skip-plot`;
-- `--translation-table 4` for Mycoplasmatales and Entomoplasmatales (13 *Mycoplasma* + 15
-  *Spiroplasma* plasmids), 11 otherwise. *Phytoplasma* (Acholeplasmatales) uses 11;
-- `--genus/--species/--plasmid` from File S1.
-
-**Every output is checked**: one record, ID equal to the accession, length equal to File
-S1. Only then is `work/bakta/<ACC>/.ok` written, and failures go to
-`logs/bakta_failures.txt` with the reason.
-
-### rhizoSMASH run 2
-
-`scripts/run_rhizo_bakta_one.sh <ACC>`: the same rhizoSMASH and flags as run 1, but the
-input is Bakta's `.gbff` and `--genefinding-tool none`, so Bakta's CDS calls are used
-unchanged. `--output-basename <ACC>` keeps file names keyed by accession. It only runs
-where Bakta's `.ok` exists. `scripts/compare_runs.py` then matches every rule hit
-between the two runs (same rule, overlapping core).
+Bakta was the first choice and is deferred (`docs/PIPELINE.md`); its scripts
+(`run_bakta.py`, `run_rhizo_bakta_one.sh`, `setup_annotation_envs.sh`, the Bakta part of
+`fetch_annotation_dbs.sh`) were removed 2026-12-11; recover from commit 371e3ba if needed.
 
 ### KofamScan
 
@@ -177,9 +152,8 @@ The first install attempt stalled at ~60 KB/s (conda CDN), and Zenodo, KEGG and 
 2–12 KB/s. The same tests from Windows (`curl.exe`) gave the same speeds, so the
 connection is at fault, not WSL networking (MTU was the usual suspect). That is why
 `fetch_annotation_dbs.sh` resumes every transfer (`curl -C -`, abort-and-resume below
-1 KB/s for 2 min) and checks md5 before unpacking. It is also why
-`setup_annotation_envs.sh` treats an env as built only when its executable exists: the
-interrupted install left an env folder holding only `conda-meta/`.
+1 KB/s for 2 min) and checks md5 before unpacking. Treat an env as built only when its
+executable exists: the interrupted install left an env folder holding only `conda-meta/`.
 
 ## Annotation as run: Prokka 1.14.6 (chosen 2026-12-09)
 
@@ -248,15 +222,8 @@ start with `scripts/` or `derived/`.
    - Then `python3 scripts/kofam_support.py run2`, which scores against
      `derived/rule_expected_kos.csv` and writes the keep lists.
    - Rebuild the key with `python3 scripts/rule_expected_kos.py` after editing it.
-4. **BiG-SCAPE on the run-2 subset:**
-   ```bash
-   cd scripts && USAL_RHIZO1=/home/zian/usal-plasmids/work/rhizo_prokka \
-     USAL_BIGSCAPE=/home/zian/usal-plasmids/work/bigscape_subset_run2 \
-     USAL_DERIVED=../derived/run2 python3 select_bigscape_subset.py
-   BIGSCAPE_BASE=/home/zian/usal-plasmids/work/bigscape_subset_run2 BIGSCAPE_CORES=3 \
-     bash scripts/run_bigscape_subset.sh
-   ```
-   It took 15 min on 3 cores.
+4. **BiG-SCAPE.** The 105-cluster feasibility subset (15 min on 3 cores) was picked by
+   `select_bigscape_subset.py`, removed 2026-12-11; recover from commit 371e3ba if needed; its manifests stay in `derived/`.
    **Full set, core-trimmed** (the Q6 result, FINDINGS 9):
    ```bash
    W=/home/zian/usal-plasmids/work; P=/home/zian/micromamba/envs/bigscape/bin/python
@@ -268,7 +235,7 @@ start with `scripts/` or `derived/`.
    $P scripts/trim_regions_to_core.py $W/bigscape_bgc/input  $W/bigscape_bgc_core/input
    for s in rcgc_core bgc_core; do
      BIGSCAPE_BASE=$W/bigscape_$s BIGSCAPE_CORES=6 setsid nohup \
-       bash scripts/run_bigscape_subset.sh > /home/zian/usal-plasmids/logs/bigscape_$s.log 2>&1 &
+       bash scripts/run_bigscape.sh > /home/zian/usal-plasmids/logs/bigscape_$s.log 2>&1 &
    done                                                                  # 31 min each, together
    cd scripts && USAL_DERIVED=../derived/run2 python3 bigscape_families.py
    # KofamScan sensitivity, figures to a scratch folder:
@@ -295,7 +262,7 @@ The env is `epssmash` (`envs/epssmash.yml`, which also gives the two pip steps).
 separate from `rhizosmash`: epsSMASH needs Python 3.11 and a development build of
 antiSMASH (8.dev, commit c4c487f), and rhizoSMASH runs on antiSMASH 6.1.1.
 
-Per plasmid: `scripts/run_epssmash_one.sh <ACC>`. It mirrors rhizoSMASH run 2:
+Per plasmid: `scripts/run_smash_one.sh eps <ACC>`. It mirrors rhizoSMASH run 2:
 - input: Prokka's GenBank, with `--genefinding-tool none`, so EPS clusters, rCGCs and the
   2023 BGCs sit on the same gene calls;
 - `--minimal`: detection only, and it skips the ClusterBlast database check (the check
@@ -310,7 +277,7 @@ Flag differences from rhizoSMASH (antiSMASH 8):
 `galactoglucan` among its 6 regions, the two EPS clusters this plasmid is known for. In
 the succinoglycan core, Prokka names exoK, exsH and galE. pSymA gives none.
 
-**Batch:** `xargs -P 10 -n 1 scripts/run_epssmash_one.sh < work/epssmash_accessions.txt`.
+**Batch:** `xargs -P 10 -n 1 scripts/run_smash_one.sh eps < work/epssmash_accessions.txt`.
 - Each run takes about 190 MB, so 10 workers fit in 7.6 GB.
 - Throughput is about 64 plasmids/min, mostly startup cost.
 - Then `scripts/eps_collect.py` -> `derived/eps/`, and `scripts/eps_analysis.py`.

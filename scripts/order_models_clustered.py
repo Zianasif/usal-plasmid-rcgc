@@ -1,6 +1,6 @@
 """Refit the order models with standard errors that respect lineage pseudo-replication.
 
-Replaces the order model in analyse.py / analyse2.py, whose NB fit hit alpha = 0 and
+Replaces the order model in analyse.py (sections 4 and A), whose NB fit hit alpha = 0 and
 whose SEs treated every plasmid as independent. FINDINGS section 5 shows what that does:
 a host-range effect at p = 3.7e-05 went to p = 0.105 once SEs were clustered on PTU.
 

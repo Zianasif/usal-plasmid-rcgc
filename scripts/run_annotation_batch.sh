@@ -22,7 +22,7 @@ stamp "    ok: $(find "$ROOT/work/prokka" -maxdepth 2 -name .ok | wc -l) / 9183;
       "failed: $(cut -f1 "$ROOT/logs/prokka_failures.txt" 2>/dev/null | sort -u | wc -l)"
 
 stamp "2/4 rhizoSMASH run 2 on Prokka GenBank: $RHIZO_JOBS parallel"
-ls "$ROOT/work/prokka" | nice -n 10 xargs -P "$RHIZO_JOBS" -n 1 scripts/run_rhizo_prokka_one.sh \
+ls "$ROOT/work/prokka" | nice -n 10 xargs -P "$RHIZO_JOBS" -n 1 scripts/run_smash_one.sh run2 \
   > "$ROOT/logs/rhizo_prokka_batch.txt" 2>&1
 stamp "    $(grep -c '^OK' "$ROOT/logs/rhizo_prokka_batch.txt") run," \
       "$(grep -c '^SKIP' "$ROOT/logs/rhizo_prokka_batch.txt") already done," \

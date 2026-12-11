@@ -32,7 +32,7 @@ cp "$REPO/derived/plasmid_master_table_ptu.csv" "$OUT/"
 [[ -s $REPO/derived/mobsuite_typing.csv ]] && cp "$REPO/derived/mobsuite_typing.csv" "$OUT/"
 export USAL_DERIVED="$OUT" USAL_RHIZO1="$SRC" PYTHONDONTWRITEBYTECODE=1
 cd "$REPO/scripts"
-STEPS="analyse analyse2 analyse3 analyse4 order_models_clustered substrate_profiles"
+STEPS="analyse order_models_clustered substrate_profiles"
 [[ -s $OUT/mobsuite_typing.csv ]] && STEPS="$STEPS mobility_models"
 for s in $STEPS; do
   echo "[$(date +%T)] $RUN: $s"

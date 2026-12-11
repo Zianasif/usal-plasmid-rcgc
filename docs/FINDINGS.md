@@ -251,7 +251,8 @@ It does not survive scrutiny:
   rCGCs. As independent evidence that is n=1, not n=28.
 - **The broad end is unpowered.** Independent PTUs per grade, plasmids ≥ 50 kb: I 66,
   II 42, III 25, **IV 8, V 2, VI 2.** Twelve independent broad-range (IV–VI) PTUs in
-  total. *Corrected 2026-12-11 from `reports/analyse4.txt`, the same in run 1 and run 2.
+  total. *Corrected 2026-12-11 from `reports/analyse4.txt` (now section C of `reports/analyse.txt`),
+  the same in run 1 and run 2.
   The earlier 67/42/26/9/3/2 did not sum to twelve.*
 
 The single adequately powered broad contrast — grade III vs grade II, 68 PTUs,
@@ -883,7 +884,7 @@ Phase 2, the second tool Zaki named. Run 2026-12-11.
 **Method.**
 - epsSMASH 2.0.0beta (on antiSMASH 8.dev) on the Prokka GenBanks, so EPS clusters, rCGCs
   and the 2023 BGCs sit on the same gene calls. Options: `--genefinding-tool none
-  --minimal`, strictness loose (`scripts/run_epssmash_one.sh`).
+  --minimal`, strictness loose (`scripts/run_smash_one.sh eps`).
 - Loose is the superset. Each hit is labelled strict, relaxed or loose from its rule's
   file. No strict rule has a looser superior, so the strict calls are those of a strict
   run.

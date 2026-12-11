@@ -4,7 +4,7 @@ than BGCs do? BiG-SCAPE gene-cluster families (GCFs), statistics and figures.
 
 usage: USAL_DERIVED=derived/run2 python3 scripts/bigscape_families.py
 
-Input: two BiG-SCAPE 1.1.8 runs with identical settings (scripts/run_bigscape_subset.sh,
+Input: two BiG-SCAPE 1.1.8 runs with identical settings (scripts/run_bigscape.sh,
 --mode auto --mix, cutoffs 0.30/0.50/0.70, no MIBiG) on core-trimmed regions
 (scripts/trim_regions_to_core.py):
   work/bigscape_rcgc_core   the 1,507 run-2 rCGC regions
