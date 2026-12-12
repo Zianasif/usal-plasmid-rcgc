@@ -1,0 +1,28 @@
+panel,term,variant,size_model,n,rr,lo,hi,p_max,dqaic
+"a  rCGCs, given a BGC",rCGC count ~ carries a BGC,all clusters,linear,2966,1.44161,1.0162,2.0451,0.0403611,23.3375
+"a  rCGCs, given a BGC",rCGC count ~ carries a BGC,all clusters,quadratic,2966,1.4002,0.995441,1.96955,0.0531481,5.69815
+"a  rCGCs, given a BGC",rCGC count ~ carries a BGC,all clusters,cubic,2966,1.40404,0.997749,1.97578,0.0515305,7.24114
+"a  rCGCs, given a BGC",rCGC count ~ carries a BGC,all clusters,spline4,2966,1.407,0.999018,1.98161,0.050661,7.14525
+"a  rCGCs, given a BGC",rCGC count ~ carries a BGC,all clusters,spline6,2966,1.4065,0.999274,1.97968,0.0504886,10.3084
+"a  rCGCs, given a BGC",rCGC count ~ carries a BGC,all clusters,spline8,2966,1.40366,1.00317,1.96404,0.047882,14.3154
+"a  rCGCs, given a BGC",rCGC count ~ carries a BGC,all clusters,deciles,2966,1.64623,1.23047,2.20246,7.89573e-4,169.327
+"a  rCGCs, given a BGC",rCGC count ~ carries a BGC,all clusters,bins20,2966,1.46639,1.07236,2.00521,0.0165074,79.02
+"a  rCGCs, given a BGC",rCGC count ~ carries a BGC,all clusters,deciles+linear,2966,1.38245,0.998575,1.9139,0.0510129,0
+b  Shared DNA removed,rCGC count ~ carries a BGC,shared DNA removed from both,linear,2953,1.14733,0.817602,1.61004,0.426586,20.3844
+b  Shared DNA removed,rCGC count ~ carries a BGC,shared DNA removed from both,quadratic,2953,1.14648,0.829667,1.58426,0.40746,4.71754
+b  Shared DNA removed,rCGC count ~ carries a BGC,shared DNA removed from both,cubic,2953,1.14236,0.825183,1.58145,0.422525,6.07056
+b  Shared DNA removed,rCGC count ~ carries a BGC,shared DNA removed from both,spline4,2953,1.14195,0.825699,1.57934,0.422365,5.79781
+b  Shared DNA removed,rCGC count ~ carries a BGC,shared DNA removed from both,spline6,2953,1.1389,0.819957,1.58189,0.437844,8.65602
+b  Shared DNA removed,rCGC count ~ carries a BGC,shared DNA removed from both,spline8,2953,1.14001,0.822463,1.58015,0.4315,12.3419
+b  Shared DNA removed,rCGC count ~ carries a BGC,shared DNA removed from both,deciles,2953,1.30705,1.01794,1.67828,0.0357861,171.826
+b  Shared DNA removed,rCGC count ~ carries a BGC,shared DNA removed from both,bins20,2953,1.21859,0.941579,1.5771,0.132976,75.3311
+b  Shared DNA removed,rCGC count ~ carries a BGC,shared DNA removed from both,deciles+linear,2953,1.14148,0.844954,1.54207,0.388566,0
+"c  BGCs, given an rCGC",BGC count ~ carries an rCGC,all clusters,linear,2940,0.847161,0.515892,1.39115,0.51219,35.4287
+"c  BGCs, given an rCGC",BGC count ~ carries an rCGC,all clusters,quadratic,2940,0.873004,0.569296,1.33874,0.53354,4.97499
+"c  BGCs, given an rCGC",BGC count ~ carries an rCGC,all clusters,cubic,2940,0.886475,0.577184,1.3615,0.582032,5.22699
+"c  BGCs, given an rCGC",BGC count ~ carries an rCGC,all clusters,spline4,2940,0.878645,0.57529,1.34196,0.549349,4.40781
+"c  BGCs, given an rCGC",BGC count ~ carries an rCGC,all clusters,spline6,2940,0.881332,0.576769,1.34672,0.559263,6.17798
+"c  BGCs, given an rCGC",BGC count ~ carries an rCGC,all clusters,spline8,2940,0.87375100000000006,0.575436,1.32672,0.526527,1.02592
+"c  BGCs, given an rCGC",BGC count ~ carries an rCGC,all clusters,deciles,2940,1.01727,0.696166,1.48647,0.92951,47.5576
+"c  BGCs, given an rCGC",BGC count ~ carries an rCGC,all clusters,bins20,2940,0.948473,0.658933,1.36524,0.775898,21.7466
+"c  BGCs, given an rCGC",BGC count ~ carries an rCGC,all clusters,deciles+linear,2940,0.891996,0.595577,1.33595,0.579186,0

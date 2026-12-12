@@ -1,0 +1,16 @@
+# R for scripts/make_figures.R (ggplot2 figures). Versions are the ones the figures in
+# figures/ were drawn with on 2026-12-12.
+name: rplots
+channels: [conda-forge]
+dependencies:
+  - r-base=4.4.3
+  - r-ggplot2=4.0.5
+  - r-dplyr=1.2.1
+  - r-tidyr=1.3.2
+  - r-readr=2.2.0
+  - r-patchwork=1.3.2
+  - r-ggrepel=0.9.8
+  - r-ragg=1.5.2
+  - r-svglite=2.2.2
+  - r-scales=1.4.0
+  - r-systemfonts=1.3.6

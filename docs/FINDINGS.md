@@ -15,7 +15,13 @@ modest one-way coupling), and four order terms plus the conjugative deficit do n
 correction for multiple testing.
 Updated 2026-12-11 (evening): **epsSMASH on 9,168 plasmids (section 12, Q7)**. EPS
 clusters are rare (3.3% of plasmids) and half sit on megaplasmids. Their apparent links to
-rCGC content and to mobilizable plasmids vanish without plasmids > 1 Mb.
+rCGC content and to mobilizable plasmids are not robust (reasons corrected in section 13).
+Updated 2026-12-12: **size-control audit (section 13)**. The 2026-12-11 audit checked that
+the numbers reproduce, not that the models control plasmid size well enough. Refitting
+every size-adjusted claim under several size models withdraws the 1.65x rCGC-BGC coupling
+and the lower Enterobacterales rCGC rate. The two poles, the lower Bacillales rate and the
+wider spread of rCGC families hold under all of them. **Where an older section disagrees
+with section 13, section 13 is right.**
 
 Three plasmids failed (1,016 / 1,055 / 1,109 bp — rhizoSMASH reported "all records
 skipped", no genes callable). 56 other sub-1.2 kb plasmids succeeded, so it is specific to
@@ -30,15 +36,20 @@ Every claim is labelled **[solid]**, **[provisional]**, **[not answerable]** or
 
 ---
 
-## 1. rCGC and BGC density are independent [solid as "separate axes, no trade-off"; revised 2026-12-11]
+## 1. rCGC and BGC content: largely separate axes [solid as "no robust association, no evidence of a trade-off"; revised 2026-12-12]
 
 The core result, and it is what makes this a new paper rather than a restatement.
 
-*Audit 2026-12-11 (section 11): the correlations below are right, but "independent" is too
-strong. Estimated as a model, at equal size within genus, a plasmid carrying a BGC carries
-**1.65x more rCGCs** (CI 1.29-2.11, robust under PTU, species and MOB clustering). The
-reverse is null (BGC count given an rCGC: 1.02). There is no trade-off. State it as
-"largely separate axes with a modest positive coupling", not "nothing remains".*
+**State it as:** "At equal plasmid size and within genus, we found no robust association
+between catabolic and biosynthetic gene cluster content, and no evidence of a trade-off,
+although modest effects in either direction cannot be excluded."
+
+*Audit 2026-12-12 (section 13): the correlations below are right. The 2026-12-11 audit had
+added a one-way coupling, 1.65x more rCGCs on plasmids with a BGC. That estimate came from
+a model with ten size groups, which left plasmid size in the comparison. With size as a
+smooth curve it is 1.40 (1.00-1.97, p 0.053), and 1.14 (0.82-1.58) once clusters that share
+DNA are removed. It is withdrawn. Neither "independent" nor "no trade-off" follows from
+this: the intervals are wide.*
 
 Correlations must be computed **within order and size band**. Pooled across the dataset,
 taxonomy and size each induce correlation because orders differ in both rates:
@@ -168,7 +179,11 @@ this section also holds with SEs clustered on MOB-suite cluster (section 10).* R
 Lactobacillales, which is sugar-utilisation operons (section 6). *Audit, section 11: with
 Holm correction over the 13 order terms, only Bacillales and Enterobacterales stay
 significant; Streptomycetales holds at FDR level; Lactobacillales does not (Holm 0.20), so
-it is [provisional]. The balance poles all hold.* The deficits shrank
+it is [provisional]. The balance poles all hold.* *Size audit, section 13: the model above
+takes log size as a straight line. Once size may curve, which fits better, **only Bacillales
+stays significant after Holm** among the lower rates. Enterobacterales becomes 0.43-0.45
+(Holm 0.18-0.23) and Lactobacillales 2.4 (Holm 0.001), so both depend on the size model.*
+The deficits shrank
 everywhere because the old offset penalised small plasmids. Three of the old results do
 not survive (see Withdrawn).
 
@@ -492,7 +507,7 @@ What this changes:
     p ≈ 0.03–0.04 and do not survive removing the contradicted calls;
   - the **Micrococcales** balance, which section 2 already called provisional.
 - **Enterobacterales' rate deficit** survives no-contra (p = 0.017) and is borderline in
-  the anchor-only lower bound (0.054).
+  the anchor-only lower bound (0.054). *It later failed the size audit (section 13).*
 - **Lactobacillales** gets stronger under no-contra and fails only under anchor-only,
   which drops its 21 sucrose-PTS operons as described above.
 - **Q3:** the order signatures hold under both filters: Rhizobiales organic-acid-rich and
@@ -773,7 +788,7 @@ On the conjugative deficit:
 - Within single orders the direction is the same (Rhizobiales 0.79, Burkholderiales 0.84,
   Enterobacterales 0.48, Rhodobacterales 0.41), but none is robust on its own.
 
-**But the deficit is mostly the transfer machinery's own footprint.** A conjugative
+**Part of the deficit is the transfer machinery's own footprint.** A conjugative
 plasmid spends roughly 20–40 kb on relaxase and mating-pair genes, so at equal total
 size it has less room for anything else. Here is model A refit with that much subtracted
 from conjugative plasmids' size, the population unchanged:
@@ -785,6 +800,10 @@ from conjugative plasmids' size, the population unchanged:
 | 30 kb | 0.85 | 0.25 / 0.078 / 0.13 |
 | 40 kb | 0.88 | 0.39 / 0.20 / 0.25 |
 
+*Corrected 2026-12-12: this section used to say "mostly". On the log scale, discounting 20,
+30 and 40 kb explains 28%, 42% and 57% of the deficit, so "partly" is what the data
+support.*
+
 The balance model does not depend on this adjustment, because both rCGCs and BGCs sit
 on the same replicon. It stays at 0.77–0.78 and is significant only under species
 clustering.
@@ -792,8 +811,9 @@ clustering.
 **Verdict.**
 - **rCGCs are not enriched on mobile plasmids.** Mobilizable plasmids carry them at the
   same rate as non-mobilizable ones.
-- Conjugative plasmids carry fewer per Mb, but that is mostly the space their transfer
-  genes take, and their rCGC:BGC balance does not differ robustly.
+- Conjugative plasmids carry fewer per Mb, but that does not survive Holm (section 11b),
+  part of it is the space their transfer genes take, and their rCGC:BGC balance does not
+  differ robustly.
 - For the founding thesis, the way to say it is **"mobile in potential, not enriched"**:
   just over half of plasmid rCGCs sit on plasmids that can transfer, by self-transfer or
   mobilisation. Nothing suggests catabolic clusters are preferentially placed on mobile
@@ -829,6 +849,9 @@ files compared identical, but they were copied-in inputs.)
 
 ### 11b. Are the p-values as strong as stated? Mostly; four terms are not
 
+*Superseded in part by section 13: this audit did not test the size model. Rows marked
+"section 13" changed there.*
+
 `scripts/audit_statistics.py` makes three checks the scripts did not.
 
 **Multiple testing.** Each table is a family of tests. Holm (family-wise) and
@@ -838,9 +861,9 @@ Benjamini-Hochberg (FDR) are applied to the largest p over the clustering scheme
 |---|---|---|---|
 | balance: Streptomycetales / Bacillales / Pseudomonadales vs Rhizobiales | 5e-10 / 3e-4 / 0.003 | 7e-09 / 0.003 / 0.028 | **holds** |
 | all five pole contrasts (e.g. Pseudomonadales vs Bacillales 38x) | ≤ 0.004 | ≤ 0.004 | **holds** |
-| rate: Bacillales / Enterobacterales lower | 1e-06 / 0.003 | 2e-05 / 0.040 | **holds** |
-| rate: Streptomycetales lower | 0.006 | 0.07 | FDR only (BH 0.028) |
-| rate: Lactobacillales higher | 0.020 | 0.20 | **lost** |
+| rate: Bacillales / Enterobacterales lower | 1e-06 / 0.003 | 2e-05 / 0.040 | Bacillales **holds**; Enterobacterales **lost** (section 13) |
+| rate: Streptomycetales lower | 0.006 | 0.07 | FDR only (BH 0.028); **lost** (section 13) |
+| rate: Lactobacillales higher | 0.020 | 0.20 | **lost** here; depends on the size model (section 13) |
 | rate: Xanthomonadales, Rhodospirillales lower | 0.031, 0.048 | 0.28, 0.38 | **lost** (already provisional, section 8) |
 | balance: Micrococcales | 0.043 | 0.39 | **lost** (already provisional) |
 | Q5: conjugative rCGC deficit | 0.042 | 0.25 | **lost** (already provisional) |
@@ -857,7 +880,7 @@ bootstrap, stratified by order, with 1,999 refits.
 - Three terms are significant by bootstrap only (Sphingomonadales rate; Lactobacillales
   and Rhodobacterales balance). They are not claimed.
 
-**Q1 as an estimate.** "Independent" was resting on near-zero correlations with no
+**Q1 as an estimate [withdrawn 2026-12-12, see section 13].** "Independent" was resting on near-zero correlations with no
 interval. Fitted as a model (Poisson QMLE, genus FE, size deciles, three clusterings):
 
 | at equal size, within genus | RR | 95% CI (species) | p PTU / species / MOB |
@@ -866,16 +889,16 @@ interval. Fitted as a model (Poisson QMLE, genus FE, size deciles, three cluster
 | BGC count, plasmid carries ≥ 1 rCGC | 1.02 | 0.75–1.37 | 0.93 / 0.91 / 0.93 |
 | any rCGC vs any BGC (presence, symmetric OR) | 1.66 | 1.04–2.65 | 0.16 / 0.032 / 0.11 |
 
-- The rCGC-count association **is not a size artefact**. It survives cubic size, size
-  deciles, 20 size bins and genus FE. It also holds without plasmids > 1 Mb (1.48) and
+- *Wrong, corrected in section 13:* this bullet used to say the association "is not a size
+  artefact" and survives cubic size. With cubic size it is 1.40 and not significant. With
+  the ten size groups it also holds without plasmids > 1 Mb (1.48) and
   without Rhizobiales (1.87). Within single orders it varies (Burkholderiales 3.4,
   Rhodobacterales 0.53), and none is robust alone.
 - It is **one-directional**: rCGC presence does not predict BGC count, and the presence
   OR is not robust.
 
-**Revised Q1:** catabolic and biosynthetic potential are largely separate axes. There is
-no trade-off. BGC-carrying plasmids carry modestly more rCGCs (about 1.5-1.9x) than
-BGC-free plasmids of the same size and genus.
+**Q1 as it now stands:** the wording at the top of section 1. The estimate in this table
+reproduces, but it does not measure what it was said to measure.
 
 ## 12. Exopolysaccharide clusters: epsSMASH (Q7) [solid as a census; no robust link to rCGCs or mobility]
 
@@ -898,8 +921,9 @@ Phase 2, the second tool Zaki named. Run 2026-12-11.
   claim must hold in both.
 - Statistics follow section 4: Holm on the largest p over PTU, species and MOB
   clustering, within each family of tests.
-- Section 7 of the script reruns the tests without plasmids > 1 Mb. That proved
-  decisive: two of the three associations below are megaplasmid effects.
+- Section 7 of the script reruns the tests without plasmids > 1 Mb. *Corrected 2026-12-12:*
+  losing significance in that subset was read as "a megaplasmid effect". That needs a test
+  of the difference, which is in section 13.
 
 **Census.**
 
@@ -923,7 +947,9 @@ Phase 2, the second tool Zaki named. Run 2026-12-11.
 - Succinoglycan is called on all 15 *S. meliloti* replicons named pSymB, and on three
   others of 1.62–1.70 Mb (pSINMEB02, pSmeSM11d, pRmeGR4d). Galactoglucan, curdlan-like
   and Wzy calls come with it.
-- It is called on none of the 14 named pSymA.
+- It is called on none of the 15 named pSymA (14 over 1 Mb, plus NZ_CP021819.1 at 0.89 Mb;
+  the control list in derived/eps/eps_analysis.txt prints only plasmids over 1 Mb).
+  Rechecked 11 December 2026.
 - According to PubMed, Finan et al. 2001 report that pSymB carries two known, distinct
   EPS synthesis gene clusters and devotes 14% of its sequence to polysaccharide synthesis
   ([doi:10.1073/pnas.161294698](https://doi.org/10.1073/pnas.161294698)).
@@ -943,15 +969,19 @@ Phase 2, the second tool Zaki named. Run 2026-12-11.
 - **Enterobacterales and Bacillales carry fewer [solid, all tier]:**
   - Enterobacterales RR 0.15 (0.06–0.39), Holm 0.001;
   - Bacillales RR 0.13 (0.04–0.46), Holm 0.035;
-  - both hold without plasmids > 1 Mb: 0.11 and 0.12, Holm ≤ 0.031.
+  - both hold without plasmids > 1 Mb: 0.11 and 0.12, Holm ≤ 0.031;
+  - both hold under all three size models (section 13): 0.09-0.15 and 0.10-0.13, Holm
+    ≤ 0.035.
 - Corynebacteriales (0.05, Holm 0.043) rests on one call and fails without plasmids
   > 1 Mb.
-- Burkholderiales (0.43) is significant before correction only.
+- Burkholderiales (0.43) is significant before correction only; with a curved size term it
+  is 0.35 (Holm ≤ 0.005), so it depends on the size model.
 - The strict tier cannot test the low orders. Bacillales and Corynebacteriales have no
   strict calls, and Enterobacterales is 0.24 (0.06–1.04), not significant. The direction
   agrees.
 - **Strict Pseudomonadales 6.2x (Holm 0.038) is one cluster type in one lineage, not an
-  order trait.** All 9 calls are fructansucrase on *P. syringae*-group plasmids, 6 of them
+  order trait.** It also fails once size may curve (3.2x, Holm 0.55). All 9 calls are
+  fructansucrase on *P. syringae*-group plasmids, 6 of them
   in PTU-Pse12.
 - **Rhizobiales' named EPS clusters are on its megaplasmids.** Without plasmids > 1 Mb,
   Rhizobiales has 5 strict regions on 123 Mb. Rhodospirillales (6.5x) and Pseudomonadales
@@ -965,7 +995,7 @@ Phase 2, the second tool Zaki named. Run 2026-12-11.
 - The few overlaps are Sucrose_levan-detour 2, Threonate_Erythronate 2, GABA_AMV 2,
   Anthranilate 1 and Catechol_ortho 1. EPS clusters are a physically separate gene set.
 
-**Do EPS clusters travel with rCGCs? Only on megaplasmids [not robust].**
+**Do EPS clusters travel with rCGCs? No robust link [corrected 2026-12-12].**
 
 The model is the same as Q1's (section 11b): Poisson QMLE, genus FE and size deciles,
 plasmids ≥ 50 kb, three clusterings.
@@ -976,22 +1006,29 @@ plasmids ≥ 50 kb, three clusterings.
 | same, strict tier | 1.73 (1.34–2.24), Holm 0.0002 | 1.18 (0.81–1.74), p 0.39 |
 | EPS count, plasmid carries ≥ 1 rCGC, all tier | 1.96 (1.02–3.78), p 0.045, uncorrected only | 1.67 (0.95–2.94), p 0.11 |
 
-- The coupling comes from pSymB-type replicons, which carry many of both. It is gone
-  below 1 Mb.
-- Q1's rCGC–BGC coupling survived the same cut (1.48). This one does not.
+- **The 1.66 is leftover plasmid size, as in Q1.** The ten size groups are too coarse
+  (section 13). With size as a smooth curve it is 1.24 (0.93–1.65) for all calls and 1.13
+  (0.80–1.59) for strict ones, neither significant.
+- **It was wrong to call it a megaplasmid effect.** The ratio of the link above 1 Mb to the
+  link below is 1.02 (0.54–1.92): no sign of a difference, though the interval is wide.
 - EPS and BGCs: BGC count is higher on strict-EPS plasmids (1.39, p 0.02), but not after
   Holm.
 
 **Mobility (plasmids ≥ 50 kb, order FE, log Mb free).**
 - 50% of EPS regions sit on transferable plasmids, and 66% of strict ones (rCGC 53%, BGC
   58%).
-- **Mobilizable excess: a megaplasmid effect [not robust].**
+- **Mobilizable excess: mainly above 1 Mb [not robust].**
   - In the main model, mobilizable plasmids carry 1.55x (1.19–2.03, Holm 0.02); strict
     2.60x (Holm 0.0004).
   - But 130 of the 162 EPS regions on mobilizable plasmids (49 of 58 strict) are on
     plasmids > 1 Mb. MOB-suite calls 34 of the 112 megaplasmids in the model mobilizable.
   - At 50 kb–1 Mb the excess vanishes: 0.73 (0.43–1.25) all tier, 0.88 (0.30–2.61)
     strict.
+  - *Section 13:* for all calls the excess is twice as strong above 1 Mb as below (ratio
+    2.01, 1.10–3.69, p 0.024), and it fails Holm once size may curve (0.056 and 0.052). For
+    strict calls it holds in all three size models (2.2–2.6x), but the test of a difference
+    at 1 Mb has no power (1.90, 0.58–6.27). So it fails the both-tiers rule and is unproven
+    below 1 Mb.
 - **Conjugative deficit, all tier only [provisional].**
   - Main model: 0.35 (0.19–0.66), Holm 0.007. Discounting 30 kb of transfer region gives
     0.39.
@@ -1009,17 +1046,173 @@ plasmids ≥ 50 kb, three clusterings.
 - **Half sit on 115 megaplasmids.** Rhizobiales leads, and its named EPS clusters are
   almost all on pSymB-type replicons.
 - **Enterobacterales and Bacillales carry fewer** at equal size.
-- **No robust association with rCGC content or with mobility once megaplasmids are set
-  aside.** The one surviving mobility term holds for all calls but not strict ones.
+- **No robust association with rCGC content or with mobility.** No mobility term holds at
+  both tiers under all three size models.
 - **For the paper:** Q7 is a description of where plasmid EPS clusters are, with a
   validated positive control. It is not a new association. Say "EPS clusters ride on
   megaplasmids", not "EPS travels with catabolism".
+
+## 13. Size-control audit, 2026-12-12
+
+**Why.** Section 11 showed that every number reproduces and that the p-values survive or
+fail Holm. It did not ask whether the models control plasmid size well enough. The
+co-occurrence models (rCGC with BGC, rCGC with EPS) did not, and the order-rate models fit
+clearly better once size may curve.
+
+**What was done.** `scripts/audit_size_control.py` refits every size-adjusted claim on run 2
+under several size models. Output: `derived/audit/size_control.csv` (289 estimates) and
+`audit_size_control.txt`. Refits under the original size models reproduce 13 published
+estimates to within 0.6%.
+
+**New rule.** A size-adjusted claim holds only if Holm < 0.05 (largest p over the
+clusterings) under **all three** size models: log size as a straight line, as a quadratic
+curve and as a 6-df spline.
+
+### 13a. The rCGC-BGC coupling (Q1) is withdrawn
+
+rCGC count on plasmids that carry a BGC, genus FE, plasmids ≥ 50 kb, n = 2,966. CIs are the
+widest of the three clusterings:
+
+| size model, worst fit first | RR (95% CI) | p max | QAIC above best | without shared DNA | p max |
+|---|---|---|---|---|---|
+| 10 size groups (reported 2026-12-11) | 1.65 (1.23–2.20) | 0.00079 | 169 | 1.31 (1.02–1.68) | 0.036 |
+| 20 size groups | 1.47 (1.07–2.01) | 0.017 | 79 | 1.22 (0.94–1.58) | 0.133 |
+| straight line | 1.44 (1.02–2.05) | 0.040 | 23 | 1.15 (0.82–1.61) | 0.427 |
+| 8-df spline | 1.40 (1.00–1.96) | 0.048 | 14 | 1.14 (0.82–1.58) | 0.431 |
+| 6-df spline | 1.41 (1.00–1.98) | 0.050 | 10 | 1.14 (0.82–1.58) | 0.438 |
+| cubic | 1.40 (1.00–1.98) | 0.052 | 7 | 1.14 (0.83–1.58) | 0.423 |
+| 4-df spline | 1.41 (1.00–1.98) | 0.051 | 7 | 1.14 (0.83–1.58) | 0.422 |
+| quadratic | 1.40 (1.00–1.97) | 0.053 | 6 | 1.15 (0.83–1.58) | 0.407 |
+| 10 groups plus a line | 1.38 (1.00–1.91) | 0.051 | 0 | 1.14 (0.84–1.54) | 0.389 |
+
+- Nine size models were fitted; four give p < 0.05. The ten size groups fit worst of the
+  nine (QAIC 169 above the best).
+- **Why ten groups leak.** The largest group spans 0.45–2.66 Mb. Inside it the 254 plasmids
+  with a BGC have a median of 0.82 Mb and the 43 without one 0.58 Mb. The model compared
+  larger plasmids with smaller ones and read the difference as a link.
+- **Shared DNA.** 85 rCGC regions overlap a BGC region. They are one stretch of DNA counted
+  as both types. Removing them from both sides takes the ratio to about 1.14.
+- **The reverse** (BGC count given an rCGC) is 0.85–1.02 in every model, never significant;
+  0.88 (0.58–1.35) with the spline.
+- With all clusters the estimate stays near 1.4 and its interval only just reaches 1, so a
+  modest positive link remains possible. Without shared DNA little of it is left. Across
+  both directions the intervals run from 0.58 to 2.0. This is "no robust association", not
+  proof of independence.
+
+### 13b. The other claims
+
+| claim | line / quadratic / spline | Holm, worst of 3 | verdict |
+|---|---|---|---|
+| Q2 balance: Pseudomonadales high, Bacillales and Streptomycetales low | 7.6–7.8; 0.20; 0.18–0.19 | 0.028 | **holds** |
+| Q2 poles: Pseudomonadales vs Streptomycetales / Bacillales / Enterobacterales | 41–42x / 38–39x / 7.2–7.8x | 0.006 | **holds** |
+| Q2 rate: Bacillales lower | 0.22 / 0.22 / 0.22 | 2e-05 | **holds** |
+| Q2 rate: Enterobacterales lower | 0.36 / 0.43 / 0.45 | 0.23 | **withdrawn as robust**; 0.040 with the line only |
+| Q2 rate: Lactobacillales higher | 1.85 / 2.38 / 2.37 | 0.20 | **depends on the size model**; 0.001 with a curve |
+| Q2 rate: Streptomycetales lower | 0.46 / 0.47 / 0.48 | 0.23 | **lost**; BH also ≥ 0.06 with a curve |
+| Q5: conjugative rCGC deficit | 0.75 / 0.75 / 0.75 | 0.25 | lost to Holm before, and still |
+| Q6: rCGC families cross taxonomic families, c0.30 | 6.85 / 6.84 / 7.00 | 0.034 | **holds** |
+| Q6: all five spread outcomes, c0.50 | | 0.034 | **holds** |
+| Q7: Enterobacterales, Bacillales fewer EPS (all calls) | 0.15 / 0.09 / 0.10; 0.13 / 0.10 / 0.11 | 0.035 | **holds** |
+| Q7: rCGCs go with EPS (1.66x with ten groups) | 1.12 / 1.24 / 1.23 | p 0.14 or more | **withdrawn** |
+| Q7: mobilizable plasmids carry more EPS | 1.55 / 1.40 / 1.39 (strict 2.60 / 2.26 / 2.23) | 0.056 (strict 0.002) | fails the both-tiers rule |
+| Q7: conjugative plasmids carry less EPS | 0.35 / 0.36 / 0.36 (strict 0.48 / 0.51 / 0.47) | 0.006 (strict 0.13) | provisional, as before |
+
+For the order rates the quadratic fits much better than the line used until now (QAIC 41
+lower), so the curve is the one to report.
+
+**Not redone under the new rule:** run 1 and the detection tools, KofamScan excepted. The
+KofamScan-filtered sets are in 13f.
+
+### 13c. Literature on Q1
+
+According to PubMed, searched by keyword on 2026-12-12. No paper was found that tests
+whether catabolic and biosynthetic clusters occur together on plasmids. bioRxiv and Google
+Scholar were not searched.
+
+| paper | what it shows | bearing on Q1 |
+|---|---|---|
+| Maddamsetti et al. 2025, Nat Commun ([doi:10.1038/s41467-025-61205-2](https://doi.org/10.1038/s41467-025-61205-2)) | 12,006 plasmids: metabolic genes rise with plasmid length, with chromosome-like scaling above about 500 kb | supports size as the common driver |
+| Saati-Santamaría 2023, Microbiol Spectr ([doi:10.1128/spectrum.01523-23](https://doi.org/10.1128/spectrum.01523-23)) | BGC content rises with plasmid size, mostly in actinobacteria | same |
+| Konstantinidis & Tiedje 2004, PNAS ([doi:10.1073/pnas.0308653100](https://doi.org/10.1073/pnas.0308653100)); abstract only read | large genomes are enriched in secondary-metabolism genes | same |
+| Li et al. 2025, Nat Commun ([doi:10.1038/s41467-025-63526-8](https://doi.org/10.1038/s41467-025-63526-8)) | *Burkholderia* rCGC profiles differ by replicon type | BGCs not compared |
+| Schlatter & Kinkel 2015, BMC Evol Biol ([doi:10.1186/s12862-015-0470-6](https://doi.org/10.1186/s12862-015-0470-6)) | 263 soil *Streptomyces*: strains that inhibit more competitors use fewer carbon sources (ρ = −0.16, p 0.008) | **a weak trade-off**, in whole strains and phenotypes, not plasmid gene clusters. A reviewer may raise it, so cite it |
+
+### 13d. Figures
+
+No figure contains simulated or hand-entered data. How that was checked on 2026-12-12:
+- `scripts/check_figures.py` rebuilds every column of every figure table from `derived/`,
+  with its own Holm correction and bootstraps. All 22 tables match.
+- The checker was tested too. One cell was changed in each of the 165 columns in turn, and
+  all 165 changes were caught. (Its first version missed 69, so it was extended.)
+- The 18 saved images are pixel-identical to a fresh redraw from the same tables.
+- The deck builder runs the checker and refuses to build on a mismatch.
+
+### 13e. Known plasmids: four of five come out as published
+
+Five plasmids whose gene content is published, compared with our run 2 calls (2026-12-12).
+`scripts/make_brief_deck.py` asserts these numbers before it builds the short deck.
+
+| plasmid | published | our calls | |
+|---|---|---|---|
+| pWW0, *P. putida* (NC_003350.1) | toluene and xylene degradation ([Greated 2002](https://doi.org/10.1046/j.1462-2920.2002.00305.x)) | 1 rCGC, 0 BGCs; KofamScan supports the catechol call and rejects the naphthalene call | match |
+| pSLA2-L, *S. rochei* (NC_004808.2) | three quarters is secondary metabolism ([Mochizuki 2003](https://doi.org/10.1046/j.1365-2958.2003.03523.x)) | 0 rCGCs, 1 BGC region over 88% of the plasmid | match |
+| pCER270, *B. cereus* (NC_010924.1) | cereulide NRPS ([Kalbhenn 2022](https://doi.org/10.3390/ijms231911479)) | 0 rCGCs, 1 BGC, type NRPS | match |
+| pSymB, *S. meliloti* (15 copies) | protocatechuate and exopolysaccharide clusters ([Finan 2001](https://doi.org/10.1073/pnas.161294698)) | both on 15 of 15 | match |
+| pRL8, *R. leguminosarum* (NC_008383.1) | homoserine use, induced by pea root exudate ([Vanderlinde 2014](https://doi.org/10.1111/1462-2920.12196)) | 0 rCGCs | **missed** |
+
+The miss is a limit of the tool: none of rhizoSMASH 0.3.1's 59 rules covers homoserine. "No
+rCGC" therefore means "none of the 59 rules", not "no catabolism", and the paper should say
+so. Five hand-picked plasmids are a sanity check, not an estimate of sensitivity.
+
+### 13f. KofamScan rerun, and the claims on the filtered sets
+
+**The rerun reproduces exactly.** KofamScan was run again from scratch on 2026-12-12 on the
+same 36,910 proteins (`work/kofam/run2_rerun_20261212/`). The output is byte-identical to the
+2026-12-10 one (1,208,168 rows, 19,796 hits above threshold, md5 8132a1c9…), and so are the
+four tables `kofam_support.py` derives from it. This shows the step is repeatable. It is not
+new evidence that the calls are right: same database, same thresholds, same key.
+
+**Every size-adjusted claim was then refitted on both filtered sets**
+(`derived/audit/size_control_run2_nocontra.csv`, `..._run2_anchor.csv`). Worst Holm value
+of the three size models:
+
+| | run 2 (1,507) | no-contra (1,343) | anchor-only (1,178) |
+|---|---|---|---|
+| Q2 balance, three orders | 0.028 | 0.015 | 0.039 |
+| Q2 poles, three contrasts | 0.006 | 0.006 | 0.005 |
+| Q2 rate, Bacillales lower | 2e-05 | 6e-04 | 0.006 |
+| Q6 across taxonomic families, c0.30 | 0.034 | 0.036 | 0.047 |
+| Q6 all five outcomes, c0.50 | 0.034 | 0.013 | 0.007 |
+| Q1 coupling, quadratic (single test) | 1.40, p 0.053 | 1.31, p 0.13 | 1.27, p 0.26 |
+| Q1 coupling, shared DNA removed from both | 1.15, p 0.41 | 1.12, p 0.53 | 1.06, p 0.80 |
+| Q5 conjugative rCGC deficit | 0.75, 0.25 | 0.74, 0.20 | **0.63, 0.043** |
+| Q7 rCGCs go with EPS, quadratic (single test) | 1.24, p 0.14 | 1.31, p 0.08 | 1.52, p 0.040 (line: p 0.12) |
+
+- **All 13 rCGC claims that hold in the full set hold in both filtered sets**, and the Q1
+  coupling gets weaker, not stronger.
+- **The conjugative deficit passes in anchor-only.** (Holm given as 6p, the most it can be.) It
+  fails with all calls and with no-contra, so it stays provisional. Anchor-only drops calls
+  KofamScan cannot score as well as wrong ones, and with 30 kb of transfer genes discounted
+  p is 0.056. Report it as a possible deficit. No set shows enrichment.
+- **EPS and rCGCs:** anchor-only reaches 0.05 with a curve but not with a line, so it still
+  fails the rule.
+- Corynebacteriales' rate also passes in anchor-only alone (Holm 0.033). Not claimed.
 
 ---
 
 ## Withdrawn claims
 
 Recorded so they are not re-cited from chat logs.
+
+**[withdrawn 2026-12-12] "Plasmids with a BGC carry 1.65x more rCGCs at equal size."** The
+number reproduces, but the ten size groups left size in the comparison. See section 13a.
+
+**[withdrawn 2026-12-12] "Enterobacterales have a robustly lower rCGC rate than
+Rhizobiales."** Holds only with log size as a straight line. Their lower EPS rate, and the
+Pseudomonadales vs Enterobacterales balance, do hold. See section 13b.
+
+**[withdrawn 2026-12-12] "The EPS-rCGC link is a megaplasmid effect."** There is no robust
+link to explain, and no sign that it differs above 1 Mb. See sections 12 and 13b.
 
 **[withdrawn] "Enterobacterales lead at 4.00 rCGC/Mb."** From a 32-plasmid trial sampled by
 taking the two *largest* plasmids per order. With r(size, rCGC) = +0.85 that construction

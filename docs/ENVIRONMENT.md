@@ -281,3 +281,16 @@ the succinoglycan core, Prokka names exoK, exsH and galE. pSymA gives none.
 - Each run takes about 190 MB, so 10 workers fit in 7.6 GB.
 - Throughput is about 64 plasmids/min, mostly startup cost.
 - Then `scripts/eps_collect.py` -> `derived/eps/`, and `scripts/eps_analysis.py`.
+
+## R figures, 2026-12-12
+
+`scripts/make_figures.R` needs the env `rplots` (`envs/rplots.yml`: R 4.4.3, ggplot2 4.0.5).
+It uses Calibri from the Windows font folder. Run it from the repo root:
+
+```bash
+/home/zian/micromamba/envs/rplots/bin/Rscript scripts/make_figures.R   # USAL_FIG_OUT=<dir> writes elsewhere
+```
+
+`scripts/audit_size_control.py` runs in the same Python environment as the other analysis
+scripts and takes a few minutes. Set `OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4` to keep it
+from using every core.

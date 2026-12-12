@@ -154,9 +154,17 @@ def fig_orders():
         s["lo"], s["hi"], s["p_max"] = envelope(s)
         s["holm"] = holm(s.p_max)
         out[key] = s.set_index("order")
+    # filled = holds (Holm < 0.05) under linear, quadratic and spline size (audit_size_control.py)
+    sc = pd.read_csv(os.path.join(D, "audit", "size_control.csv"))
+    for key, sec in [("A", "4 Q2 rate"), ("B", "4 Q2 balance")]:
+        hs = sc[sc.section == sec].pivot(index="term", columns="size_model", values="holm")
+        assert hs.shape[1] == 3 and np.allclose(hs["linear"].reindex(out[key].index), out[key].holm, rtol=1e-3)
+        out[key]["holm_worst"] = hs.max(axis=1)
     # the audit's verdicts (derived/audit/audit_statistics.txt, section 1)
     assert set(out["A"].index[out["A"].holm < 0.05]) == {"Bacillales", "Enterobacterales"}
+    assert set(out["A"].index[out["A"].holm_worst < 0.05]) == {"Bacillales"}
     assert set(out["B"].index[out["B"].holm < 0.05]) == {"Streptomycetales", "Bacillales", "Pseudomonadales"}
+    assert set(out["B"].index[out["B"].holm_worst < 0.05]) == {"Streptomycetales", "Bacillales", "Pseudomonadales"}
     ref = "Rhizobiales"
     big = cnt[cnt.size_bp >= 50e3].groupby("order").filter(lambda g: len(g) >= 40)
     n = big.groupby("order").size()
@@ -185,11 +193,12 @@ def fig_orders():
                         bbox=dict(fc="white", ec="none", pad=1))
                 continue
             r = s.loc[o]
-            sig = r.holm < 0.05
+            sig = r.holm_worst < 0.05
             ax.hlines(yi, r.lo, r.hi, color=RCGC, lw=1.6, zorder=2)
             ax.plot(r.rr, yi, "o", ms=7.5, color=RCGC if sig else "white", mec=RCGC, mew=1.6, zorder=3)
             table.append({"panel": title, "order": o, "n": int(n[o]), "rr": r.rr, "ci_lo_widest": r.lo,
-                          "ci_hi_widest": r.hi, "p_max": r.p_max, "holm": r.holm})
+                          "ci_hi_widest": r.hi, "p_max": r.p_max, "holm": r.holm,
+                          "holm_worst_of_3_size_models": r.holm_worst})
         ax.set_title(title, fontsize=12, fontweight="bold", loc="left", pad=6)
         ax.set_xlabel("Rate ratio vs Rhizobiales, log scale", fontsize=10.5)
         ax.spines["left"].set_visible(False)
@@ -200,10 +209,10 @@ def fig_orders():
     lab = axes[0].get_yticklabels()[rows.index(ref)]
     lab.set_color(GREY)
     axes[0].set_ylim(-0.7, len(rows) - 0.3)
-    h = [Line2D([], [], marker="o", ls="", ms=7.5, color=RCGC, mec=RCGC, label="Holm p < 0.05"),
-         Line2D([], [], marker="o", ls="", ms=7.5, color="white", mec=RCGC, mew=1.6, label="not after Holm"),
+    h = [Line2D([], [], marker="o", ls="", ms=7.5, color=RCGC, mec=RCGC, label="Holm p < 0.05 in 3 size models"),
+         Line2D([], [], marker="o", ls="", ms=7.5, color="white", mec=RCGC, mew=1.6, label="not in all 3"),
          Line2D([], [], marker="D", ls="", ms=6.5, color=GREY, mec="white", label="reference"),
-         Line2D([], [], color=RCGC, lw=1.6, label="95% CI, widest of 3 clusterings")]
+         Line2D([], [], color=RCGC, lw=1.6, label="widest 95% CI")]
     fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.005, 1.0), ncol=4, handletextpad=0.3,
                columnspacing=1.0, fontsize=9.5)
     save(fig, "fig_order_forest", pd.DataFrame(table))

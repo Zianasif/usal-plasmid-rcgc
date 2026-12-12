@@ -1,0 +1,13 @@
+panel,row,class,total,share
+a,DNA,conjugative,346.922,37.817
+a,DNA,mobilizable,185.052,20.172
+a,DNA,non-mobilizable,385.397,42.011
+a,BGCs,conjugative,473,30.3205
+a,BGCs,mobilizable,425,27.2436
+a,BGCs,non-mobilizable,662,42.4359
+a,rCGCs,conjugative,428,28.4008
+a,rCGCs,mobilizable,374,24.8175
+a,rCGCs,non-mobilizable,705,46.7817
+a,Plasmids,conjugative,2273,24.7928
+a,Plasmids,mobilizable,2558,27.9014
+a,Plasmids,non-mobilizable,4337,47.3058

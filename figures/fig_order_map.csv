@@ -1,0 +1,18 @@
+order,plasmids,mb,rcgc,bgc,rcgc_per_mb,bgc_per_mb,pole
+Bacillales,397,62.5335,23,128,0.367803,2.0469,biosynthetic pole
+Burkholderiales,166,80.5762,233,175,2.89167,2.17186,other orders
+Clostridiales,54,9.06091,13,13,1.43473,1.43473,other orders
+Corynebacteriales,94,21.8737,34,40,1.55438,1.82868,other orders
+Enterobacterales,1429,174.068,91,119,0.522783,0.683639,other orders
+Lactobacillales,206,20.0107,50,44,2.49866,2.19882,other orders
+Micrococcales,51,7.07327,17,6,2.40342,0.848264,other orders
+Pseudomonadales,143,17.9401,38,6,2.11816,0.334446,catabolic pole
+Rhizobiales,413,240.97,709,493,2.94227,2.0459,other orders
+Rhodobacterales,148,25.0718,62,43,2.4729,1.71507,other orders
+Rhodospirillales,89,33.637,56,53,1.66484,1.57565,other orders
+Sphingomonadales,78,20.6118,60,39,2.91095,1.89212,other orders
+Spirochaetales,64,4.98455,0,0,0,0,other orders
+Streptomycetales,49,13.5498,15,67,1.10703,4.94473,biosynthetic pole
+Thiotrichales,44,4.70131,0,0,0,0,other orders
+Vibrionales,75,10.2899,0,7,0,0.680281,other orders
+Xanthomonadales,63,6.57854,1,0,0.152009,0,other orders

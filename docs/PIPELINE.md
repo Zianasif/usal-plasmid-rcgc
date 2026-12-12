@@ -8,13 +8,13 @@ in `docs/ENVIRONMENT.md`. Written 2026-12-09.
 
 | # | question | status |
 |---|---|---|
-| Q1 | Is plasmid **catabolic** potential (rCGCs) a separate axis from **biosynthetic** potential (BGCs)? | **answered: largely yes, no trade-off**; audit 2026-12-11: BGC-carrying plasmids carry 1.65x more rCGCs at equal size within genus (one-way, robust), so not "fully independent" (FINDINGS 11) |
+| Q1 | Is plasmid **catabolic** potential (rCGCs) a separate axis from **biosynthetic** potential (BGCs)? | **answered: largely yes.** No robust association at equal size within genus and no evidence of a trade-off; modest effects cannot be excluded. The 1.65x coupling reported 2026-12-11 is withdrawn: its size control was too coarse (FINDINGS 13) |
 | Q2 | Do orders differ in the *balance* of the two? | **answered: yes**, two robust poles (Pseudomonadales vs Bacillales/Streptomycetales) |
 | Q3 | What do plasmid rCGCs degrade, and does that differ by lineage? | **answered**, confirmed on run 2; read rule by rule (FINDINGS 8) |
 | Q4 | Are the rCGC calls trustworthy: gene calling, and function? | **answered 2026-12-10**: gene calls yes (run 2 = run 1); function 78.5% anchor-supported, 12.5% contradicted, concentrated in 7 rules (FINDINGS 7–8) |
-| Q5 | Do rCGCs sit on plasmids that can move? | **answered 2026-12-10**: not enriched. 53% sit on transferable plasmids; the conjugative deficit is mostly the transfer region's footprint (FINDINGS 10) |
+| Q5 | Do rCGCs sit on plasmids that can move? | **answered 2026-12-10**: not enriched. 53% sit on transferable plasmids; the conjugative deficit fails Holm, and part of it is the transfer region's footprint (30 kb explains 42%; FINDINGS 10) |
 | Q6 | Do rCGCs form families of homologous clusters across plasmids? | **Answered 2026-12-10** on core-trimmed regions: yes, rule-pure families (22% singletons); they cross genus/taxonomic-family/order boundaries more often than BGC families (robust, four SE schemes); not linked to mobility (FINDINGS 9) |
-| Q7 | Where are exopolysaccharide (EPS) clusters on plasmids, and do they go with rCGCs or mobility? | **answered 2026-12-11**: rare (3.3% of plasmids), half on megaplasmids, separate DNA from rCGCs/BGCs; the links to rCGC content and to mobilizable plasmids are megaplasmid effects (FINDINGS 12) |
+| Q7 | Where are exopolysaccharide (EPS) clusters on plasmids, and do they go with rCGCs or mobility? | **answered 2026-12-11**: rare (3.3% of plasmids), half on megaplasmids, separate DNA from rCGCs/BGCs; no robust link to rCGC content (it was leftover plasmid size) or to mobility (FINDINGS 12–13) |
 
 Q1–Q3 rest on rhizoSMASH run 1, which called genes itself with Prodigal and carried no
 functional annotation. This phase gives every plasmid a full annotation and uses it to
@@ -212,9 +212,24 @@ once it exists.
   3. `scripts/eps_analysis.py`.
 - The 15 plasmids with no Prokka CDS fail by design.
 - Analysed at two tiers, all calls and strict, and a claim must hold in both.
-- **Rerun every test without plasmids > 1 Mb** (section 7 of the script). Half of all EPS
-  regions sit on 115 megaplasmids, and two of the three raw associations were
-  megaplasmid effects.
+- **Rerun every test without plasmids > 1 Mb** (section 7 of the script), because half of all
+  EPS regions sit on 115 megaplasmids. Losing significance in that subset does not by itself
+  show a megaplasmid effect: test the difference (an interaction), as
+  `audit_size_control.py` does.
+
+### Size-control audit and figures
+
+- **Every size-adjusted claim must hold under three size models**: log size as a line, a
+  quadratic curve and a 6-df spline. Never control size with ten groups alone: the largest
+  group spans 0.45–2.66 Mb and leaks size into the comparison (FINDINGS 13).
+- Commands, in order:
+  1. `scripts/audit_size_control.py` (a few minutes);
+  2. `scripts/make_figures.py`, then `scripts/make_figures.R` (R env `rplots`);
+  3. `scripts/check_figures.py`, which recomputes every plotted value from `derived/`;
+  4. `scripts/make_progress_deck.py`, which runs the checker and its own number checks, and
+     stops if either fails;
+  5. `scripts/make_brief_deck.py`, the short version, with the same checks. Its citations and
+     the statement each paper supports are in `docs/brief_deck_references.csv`.
 
 ## Decision points
 
@@ -228,8 +243,9 @@ once it exists.
 | BiG-SCAPE test | **not for families on full regions** (flanks dominate); core-trimmed rerun chosen |
 | BiG-SCAPE, full set trimmed | **a result**: rCGC families spread across lineages more than BGC families (genus OR 2.5, taxonomic family 6.9, order 11; robust, holds on both KofamScan sets); mobility no effect |
 | BiG-SCAPE trimming check, 2026-12-11 | **rationale holds**, checked in the 1.1.8 code and the BiG-SCAPE 2.0 paper (FINDINGS 9a). Our BGC families differ from Zaki's 2023 run (ARI 0.57; ours coarser), which makes the rCGC-vs-BGC spread comparison conservative (`scripts/compare_bigscape_2023.py`). **Pending, deferred by Zian:** rerun rCGCs and BGCs with BiG-SCAPE 2.0 (full regions with core-aware alignment, and `--record-type proto_core`) as a sensitivity check |
-| epsSMASH, 2026-12-11 | **a census, not an association**: positive control passes (succinoglycan on every pSymB, no pSymA). Robust: Enterobacterales and Bacillales lower than Rhizobiales. EPS–rCGC coupling and mobilizable excess vanish below 1 Mb; conjugative deficit holds for all calls but not strict (provisional) |
+| epsSMASH, 2026-12-11 | **a census, not an association**: positive control passes (succinoglycan on every pSymB, no pSymA). Robust: Enterobacterales and Bacillales lower than Rhizobiales. EPS–rCGC coupling is not robust (leftover size); the mobilizable excess sits mainly above 1 Mb and fails the both-tiers rule; conjugative deficit holds for all calls but not strict (provisional) |
 | correctness audit, 2026-12-11 | **data and code correct**: 0 mismatches from raw outputs, every table reproduces byte for byte. **Statistics tightened**: Holm now required. Lost: Lactobacillales rate, Xanthomonadales/Rhodospirillales/Micrococcales, the conjugative deficit; BiG-SCAPE c0.30 genus/order FDR-only. Q1 reworded (FINDINGS 11) |
+| size-control audit, 2026-12-12 | **two claims withdrawn**: the 1.65x rCGC–BGC coupling (1.40, p 0.053 with a curve; 1.14 without shared DNA) and the robustly lower Enterobacterales rCGC rate (Holm 0.040 with a line, 0.18–0.23 with a curve). **Holds under all three size models**: the Q2 poles, the lower Bacillales rate, the Q6 spread across taxonomic families, the EPS order deficits. The rCGC claims also hold on both KofamScan-filtered sets (the EPS ones do not use rCGC calls); KofamScan rerun from scratch is byte-identical (FINDINGS 13f) |
 
 ## Where each output goes
 
