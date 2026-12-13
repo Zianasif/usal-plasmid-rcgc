@@ -1,6 +1,6 @@
 # scripts/: one line each
 
-40 scripts, in the order the pipeline runs them. Commands and run times are in
+44 scripts, in the order the pipeline runs them. Commands and run times are in
 `docs/ENVIRONMENT.md`; the reasoning behind each stage is in `docs/PIPELINE.md`. Stages 0–4
 also run as a Nextflow pipeline (`main.nf`, started with `nf.sh`). Every Python script
 takes its paths from `usal_paths.py`.
@@ -22,6 +22,9 @@ takes its paths from `usal_paths.py`.
 | `build_master_table.py` | File S1 + S2 → `plasmid_master_table.csv` |
 | `merge_ptu.py` | adds the PTU / host-range columns (Redondo-Salvo) |
 | `recover_bgc_accessions.py` | maps the 2023 BGC regions back to plasmid accessions |
+| `fetch_ncbi_metadata.py` | strain, isolation source, host, place and date from NCBI nuccore + BioSample → `ncbi_metadata.csv` (raw responses cached) |
+| `make_rcgc_table.py` | the rCGC catalogue: `rcgc_table_run2.csv`, `rcgc_rule_hits_run2.csv` and `docs/PlasmidProject_rCGC_Table_<date>.xlsx` |
+| `make_naming_kit.py` | builds `share/prokka_naming/` for Zaki: tag table, named 2023 regions and BiG-SCAPE annotations, checked against the above |
 
 **1–2. Detection (rhizoSMASH run 1 and run 2, Prokka)**
 | script | does |
@@ -77,9 +80,13 @@ takes its paths from `usal_paths.py`.
 | script | does |
 |---|---|
 | `audit_raw_counts.py` | recounts every headline number from the raw tool outputs |
-| `audit_statistics.py` | multiple testing (Holm), few-cluster bootstrap, Q1 as an estimate |
-| `make_figures.py` | all figures in `figures/` |
-| `make_progress_deck.py` | the progress-report PowerPoint |
+| `audit_statistics.py` | multiple testing (Holm), few-cluster bootstrap, Q1 as an estimate (superseded by the next script) |
+| `audit_size_control.py` | refits every size-adjusted claim under several size models, on run 2 and both KofamScan-filtered sets (FINDINGS 13) |
+| `make_figures.py` | the matplotlib figures in `figures/` |
+| `make_figures.R` | the ggplot2 figures in `figures/` (env `rplots`) |
+| `check_figures.py` | recomputes every plotted value from `derived/`; fails on any mismatch |
+| `make_progress_deck.py` | the progress-report PowerPoint; stops if a number or figure does not match the data |
+| `make_brief_deck.py` | the short PowerPoint (results, cited papers, take-home message), same checks; citations come from `docs/brief_deck_references.csv` |
 
 **Removed 2026-12-11** (recover from commit 371e3ba if ever needed): one-off spreadsheet
 peeks and early collectors (`peek_xlsx.py`, `summarise_s1_s2.py`, `ptu_coverage.py`,

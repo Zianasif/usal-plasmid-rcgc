@@ -68,6 +68,11 @@ coordinates and products. **The match also proves our 9,183 FASTAs are byte-iden
 the files Prokka read in 2023**, which is a stronger check than the length comparison
 above.
 
+For Zaki, `scripts/make_naming_kit.py` (2026-12-13) packages this as `share/prokka_naming/`.
+It contains a standalone tool, `prokka_tag_map.py`, for any Prokka run, and the 2023 regions
+and BiG-SCAPE `Network_Annotations_Full.tsv` with the plasmid rows named (1,560 of
+1,560). The tool was tested on real Prokka 1.14.6 runs with `--compliant` and `--centre`.
+
 ## 2. Supplementary tables from the 2023 paper
 
 Emailed by Zaki Saati Santamaría on 2026-12-04; identical to the journal's supplementary.
@@ -175,6 +180,24 @@ Installed from GitHub source tarballs, kept in `raw/epssmash_src/`:
 - Rules: 56 in three files, strict 30, relaxed 21 and loose 5. Detection uses only the
   HMMs bundled in the package. The Pfam 35.0 and ClusterBlast databases are needed only by
   annotation modules, which `--minimal` switches off.
+
+## 5b. NCBI isolation metadata (fetched 2026-12-13)
+
+`scripts/fetch_ncbi_metadata.py`, for the 679 plasmids carrying run-2 rCGCs (`--all` for
+all 9,183). NCBI E-utilities efetch: nuccore as a 1-bp GenBank slice (header and source
+feature only), then the linked BioSample XML. Raw responses are cached in
+`$USAL_DATA/raw/ncbi/`; the parsed table is `derived/ncbi_metadata.csv`.
+- All 679 records returned at the File S1 version; 463 distinct BioSamples, all returned.
+- Filled: strain 673, BioSample 658, isolation source 357, geo_loc_name 422, collection
+  date 372, host 247, env_broad_scale 89.
+- A BioSample value wins over the GenBank source qualifier. Placeholders such as
+  "Missing" count as empty. Values are as submitted and need curation before any
+  habitat analysis: some isolation sources are a submitter's name or a phenotype.
+- NCBI organism names are today's: for 93 of the 679 the genus differs from File S1,
+  mostly renames. The analyses keep File S1's names.
+
+Used by `scripts/make_rcgc_table.py`, the rCGC catalogue
+(`docs/PlasmidProject_rCGC_Table_<date>.xlsx`).
 
 ## 6. Primary reference for the project
 
