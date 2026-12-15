@@ -32,3 +32,12 @@ __pycache__/
 Thumbs.db
 *~
 .~lock.*
+
+# Not published to GitHub (decision 2026-12-15)
+# Nextflow modules: the pipeline is run through scripts/, see docs/PIPELINE.md
+modules/
+# Audit outputs: regenerate with scripts/audit_raw_counts.py, audit_statistics.py,
+# audit_size_control.py
+derived/audit/
+# A collaborator's own review comments, not ours to publish
+from zaki/
