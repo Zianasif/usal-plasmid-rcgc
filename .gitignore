@@ -41,3 +41,5 @@ modules/
 derived/audit/
 # A collaborator's own review comments, not ours to publish
 from zaki/
+# Naming kit built for Zaki; regenerate with scripts/make_naming_kit.py
+share/prokka_naming/
