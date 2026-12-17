@@ -3,8 +3,10 @@
 
 usage: make_brief_deck.py [template.pptx] [out.pptx]
 
-Same template, drawing helpers and number checks as make_progress_deck.py (the long deck,
-kept as the backup). What is different here:
+The template is Zian's USAL job-application talk. Its look is plain text boxes on a blank
+layout (Calibri; ink 222222, grey 666666, claret 8A1C2E, band F2F2F2), so this script keeps the
+template's title slide, edits its text, and draws every other slide with the template's own
+geometry. What this deck does:
   - one result per slide: our numbers, then what is published, then the take-home line;
   - every statement about other work carries a citation from docs/brief_deck_references.csv.
     Each record was looked up in PubMed on 12 December 2026, its citation data come from NCBI,
@@ -12,9 +14,13 @@ kept as the backup). What is different here:
     epsSMASH preprint, which is not in PubMed and was read on bioRxiv;
   - the reference slide is written from the citations used, so the two cannot drift apart.
 
-Numbers are checked against derived/ before anything is drawn: check_numbers() of the long
-deck, check_brief() below, and check_figures.py for every plotted value.
+Numbers are checked against derived/ before anything is drawn: check_numbers() and
+check_brief() below, and check_figures.py for every plotted value. Slide text avoids em and
+en dashes; ranges use hyphens.
+
+Run first: audit_size_control.py, make_figures.py, make_figures.R (R env rplots).
 """
+import copy
 import os
 import re
 import subprocess
@@ -22,21 +28,388 @@ import sys
 from datetime import date
 
 import pandas as pd
+from lxml import etree
 from pptx import Presentation
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
-from pptx.util import Pt
+from pptx.oxml.ns import qn
+from pptx.util import Inches, Pt
 
-import make_progress_deck as P
-from make_progress_deck import BAND, CLARET, D, GREY, INK, frame, figure, caption, heading, notes, rect, stat, tb, vrule
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+D = os.path.join(ROOT, "derived")
+TEMPLATE = (sys.argv[1] if len(sys.argv) > 1 else
+            "/mnt/c/Users/ziana/Downloads/Job applications/Applications/"
+            "USAL Salamanca Postdoc (Saati-Santamaria - Microbial Ecology)/InterviewTalk_ZianAsif_USAL.pptx")
+FIG = os.path.join(ROOT, "figures")      # drawn by make_figures.py and make_figures.R; run them first
 
+INK, GREY, CLARET = RGBColor(0x22, 0x22, 0x22), RGBColor(0x66, 0x66, 0x66), RGBColor(0x8A, 0x1C, 0x2E)
+RULE, BAND = RGBColor(0xBF, 0xBF, 0xBF), RGBColor(0xF2, 0xF2, 0xF2)
+NBSP = "\u00a0"
+
+
+# ---------------------------------------------------------------- drawing helpers
+def run_fmt(run, size, color, bold=False, italic=False):
+    f = run.font
+    f.name, f.size, f.bold, f.italic = "Calibri", Pt(size), bold, italic
+    f.color.rgb = color
+
+
+def tb(slide, x, y, w, h, paras, size=16, color=INK, bold=False, align=None, anchor=None,
+       space_after=None, bullets=False):
+    """A text box like the template's: no insets, wrap on, shape fits text.
+    paras: a string, or a list of paragraphs; a paragraph is a string or a list of runs;
+    a run is a string or (text, {size, color, bold, italic})."""
+    s = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = s.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    tf.auto_size = MSO_AUTO_SIZE.SHAPE_TO_FIT_TEXT
+    if anchor is not None:
+        tf.vertical_anchor = anchor
+    if isinstance(paras, str):
+        paras = [paras]
+    for i, para in enumerate(paras):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        if align is not None:
+            p.alignment = align
+        if space_after is not None and i < len(paras) - 1:
+            p.space_after = Pt(space_after)
+        if bullets:
+            pPr = p._p.get_or_add_pPr()
+            pPr.set("marL", str(Inches(0.24)))
+            pPr.set("indent", str(-Inches(0.24)))
+            etree.SubElement(pPr, qn("a:buFont")).set("typeface", "Arial")
+            etree.SubElement(pPr, qn("a:buChar")).set("char", "•")
+        for r in ([para] if isinstance(para, (str, tuple)) else para):
+            text, o = (r, {}) if isinstance(r, str) else r
+            text = re.sub(r"(\d) (?=\S)", lambda m: m.group(1) + NBSP, text)   # never split "10 kb"
+            for k, piece in enumerate(text.split("*")):                         # *Genus* -> italic
+                if not piece:
+                    continue
+                run = p.add_run()
+                run.text = piece
+                run_fmt(run, o.get("size", size), o.get("color", color), o.get("bold", bold),
+                        o.get("italic", False) or k % 2 == 1)
+    return s
+
+
+def rect(slide, x, y, w, h, fill, shape=MSO_SHAPE.RECTANGLE, line=None):
+    s = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    s.fill.solid()
+    s.fill.fore_color.rgb = fill
+    if line is None:
+        s.line.fill.background()
+    else:
+        s.line.color.rgb = line
+        s.line.width = Pt(1)
+    s.shadow.inherit = False
+    return s
+
+
+def frame(prs, layout, eyebrow, title):
+    s = prs.slides.add_slide(layout)
+    for ph in list(s.placeholders):
+        ph._element.getparent().remove(ph._element)
+    tb(s, 0.62, 0.33, 12.1, 0.23, eyebrow, size=13, color=GREY)
+    tb(s, 0.62, 0.58, 12.1, 0.6, title, size=28, bold=True)
+    rect(s, 0.62, 1.27, 12.1, 0.022, CLARET)
+    return s
+
+
+_fig = [0]
+
+
+def caption(slide, x, y, w, text):
+    """Figure captions number themselves, in slide order."""
+    _fig[0] += 1
+    tb(slide, x, y, w, 0.19, [[("Figure %d.  " % _fig[0], {"color": INK, "bold": True}), text]], size=11, color=GREY)
+
+
+def heading(slide, x, y, w, text, size=21):
+    tb(slide, x, y, w, 0.38, text, size=size, bold=True)
+
+
+def stat(slide, x, y, wnum, wlab, number, label, size_num=26, size_lab=17, h=0.72):
+    tb(slide, x, y, wnum, h, number, size=size_num, bold=True, color=CLARET, anchor=MSO_ANCHOR.MIDDLE)
+    tb(slide, x + wnum, y, wlab, h, label, size=size_lab, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def vrule(slide, x, y, h):
+    rect(slide, x, y, 0.012, h, RULE)
+
+
+def rule_table(slide, x, y, widths, header, rows, row_h=0.44, size=15, head_size=14, styles=None):
+    """The template's tables: dark rules top and bottom, grey rules between rows."""
+    W = sum(widths)
+    rect(slide, x, y, W, 0.02, INK)
+    cx = x
+    for w, t in zip(widths, header):
+        tb(slide, cx + 0.08, y + 0.06, w - 0.16, row_h - 0.1, t, size=head_size, bold=True,
+           anchor=MSO_ANCHOR.MIDDLE)
+        cx += w
+    yy = y + row_h
+    rect(slide, x, yy, W, 0.012, INK)
+    for i, row in enumerate(rows):
+        cx = x
+        for j, (w, t) in enumerate(zip(widths, row)):
+            st = (styles or {}).get((i, j), {}) if styles else {}
+            tb(slide, cx + 0.08, yy, w - 0.16, row_h, [[(t, st)]] if isinstance(t, str) else [t],
+               size=size, anchor=MSO_ANCHOR.MIDDLE)
+            cx += w
+        yy += row_h
+        rect(slide, x, yy, W, 0.012 if i < len(rows) - 1 else 0.02, RULE if i < len(rows) - 1 else INK)
+    return yy
+
+
+_NS = ('xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+       'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"')
+_IMG_SP = ('<p:sp %s><p:nvSpPr><p:cNvPr id="2" name="Slide Image Placeholder 1"/><p:cNvSpPr><a:spLocks noGrp="1" '
+           'noRot="1" noChangeAspect="1"/></p:cNvSpPr><p:nvPr><p:ph type="sldImg" idx="2"/></p:nvPr></p:nvSpPr>'
+           '<p:spPr/></p:sp>' % _NS)
+_BODY_SP = ('<p:sp %s><p:nvSpPr><p:cNvPr id="3" name="Notes Placeholder 2"/><p:cNvSpPr><a:spLocks noGrp="1"/>'
+            '</p:cNvSpPr><p:nvPr><p:ph type="body" sz="quarter" idx="3"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody>'
+            '<a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>' % _NS)
+
+
+def figure(slide, name, x, y, w, alt):
+    """Place figures/<name>.png at width w; returns its height in inches."""
+    path = os.path.join(FIG, name + ".png")
+    assert os.path.exists(path), "run scripts/make_figures.py first: missing " + path
+    pic = slide.shapes.add_picture(path, Inches(x), Inches(y), width=Inches(w))
+    pic._element.nvPicPr.cNvPr.set("descr", alt)
+    return pic.height / 914400
+
+
+def notes(slide, text):
+    """The template's notes master has no placeholders (its own notes pages carry them),
+    so a new slide's notes page gets the same two placeholders the template's pages use."""
+    ns = slide.notes_slide
+    if ns.notes_placeholder is None:
+        tree = ns.shapes._spTree
+        tree.append(etree.fromstring(_IMG_SP))
+        tree.append(etree.fromstring(_BODY_SP))
+    ns.notes_text_frame.text = text
+
+
+def set_lines(shape, lines):
+    """Replace a template text box's text line by line, keeping its formatting."""
+    txBody = shape.text_frame._txBody
+    ps = txBody.findall(qn("a:p"))
+    for p in ps:
+        for br in p.findall(qn("a:br")):
+            p.remove(br)
+        for r in p.findall(qn("a:r"))[1:]:
+            p.remove(r)
+    while len(txBody.findall(qn("a:p"))) < len(lines):
+        txBody.append(copy.deepcopy(txBody.findall(qn("a:p"))[-1]))
+    ps = txBody.findall(qn("a:p"))
+    for p in ps[len(lines):]:
+        txBody.remove(p)
+    for p, line in zip(txBody.findall(qn("a:p")), lines):
+        p.find(qn("a:r")).find(qn("a:t")).text = line
+
+
+def by_name(slide, name):
+    return next(s for s in slide.shapes if s.name == name)
+
+
+# ---------------------------------------------------------------- data (run 2)
+def load():
+    c = pd.read_csv(os.path.join(D, "run2", "rcgc_counts_full.csv"))
+    m = pd.read_csv(os.path.join(D, "mobsuite_typing.csv"))[["accession", "predicted_mobility"]]
+    c = c.merge(m, on="accession", how="left")
+    assert len(c) == 9168 and c.n_rcgc.sum() == 1507 and c.n_bgc.sum() == 1560
+
+    bands = [(0, 10e3, "<10 kb"), (10e3, 50e3, "10-50 kb"), (50e3, 200e3, "50-200 kb"),
+             (200e3, 1e6, "0.2-1 Mb"), (1e6, 1e12, ">1 Mb")]
+    size = []
+    for lo, hi, lab in bands:
+        b = c[(c.size_bp >= lo) & (c.size_bp < hi)]
+        size.append((lab, len(b), b.n_rcgc.sum(), b.n_bgc.sum(), b.n_rcgc.sum() / b.mb.sum(), b.n_bgc.sum() / b.mb.sum()))
+    size = pd.DataFrame(size, columns=["band", "n", "rcgc", "bgc", "rcgc_mb", "bgc_mb"])
+    assert size.n.iloc[0] == 2565 and size.rcgc.iloc[0] == 0 and size.bgc.iloc[0] == 34
+    assert abs(size.rcgc_mb.iloc[4] - 3.23) < 0.005
+
+    big = c[c.size_bp >= 50e3]
+    o = big.groupby("order").agg(n=("accession", "size"), mb=("mb", "sum"), rcgc=("n_rcgc", "sum"), bgc=("n_bgc", "sum"))
+    o = o[o.n >= 40]
+    assert o.n.sum() == 3563
+    o["rcgc_mb"], o["bgc_mb"] = o.rcgc / o.mb, o.bgc / o.mb
+    o = o[(o.rcgc > 0) & (o.bgc > 0)].copy()          # the balance model's 13 orders
+    o["ratio"] = o.rcgc_mb / o.bgc_mb
+    o = o.sort_values("ratio", ascending=False)
+    assert len(o) == 13 and abs(o.loc["Pseudomonadales", "rcgc_mb"] - 2.12) < 0.005
+
+    mob = c.groupby("predicted_mobility").agg(mb=("mb", "sum"), rcgc=("n_rcgc", "sum"), bgc=("n_bgc", "sum"))
+    mob = mob / mob.sum()
+    assert abs(mob.loc["conjugative", "rcgc"] + mob.loc["mobilizable", "rcgc"] - 802 / 1507) < 1e-9
+
+    sub = pd.read_csv(os.path.join(D, "run2", "substrate_profiles_by_order.csv"))
+
+    hr = big[big.host_range_rs.notna() & big.ptu_rs.notna()].groupby("host_range_rs").ptu_rs.nunique()
+    hr = hr.reindex(["I", "II", "III", "IV", "V", "VI"])
+    assert hr.tolist() == [66, 42, 25, 8, 2, 2]
+
+    s = pd.read_csv(os.path.join(D, "run2", "bigscape_stats.csv"))       # written by bigscape_families.py
+    spread = s[s.section == "S2"].assign(outcome=s["item"].str.split(" c").str[0], cut=s["item"].str.split(" c").str[1])
+    spread = spread[spread.cut == "0.30"].set_index("outcome")
+    base = s[(s.section == "S2b") & s["item"].str.endswith(" c0.30 base")]
+    spread["or"] = base.set_index(base["item"].str.split(" c").str[0])["or"]
+    return size, o, mob, sub, hr, spread
+
+
+def eps_numbers():
+    """The EPS census of FINDINGS 12, from derived/eps/eps_counts.csv."""
+    e = pd.read_csv(os.path.join(D, "eps", "eps_counts.csv"))
+    e = e[e.n_eps_loose.notna()]
+    big = e.size_bp > 1e6
+    out = {"scored": len(e), "regions": int(e.n_eps_loose.sum()), "plasmids": int((e.n_eps_loose > 0).sum()),
+           "strict": int(e.n_eps_strict.sum()), "n_big": int(big.sum()),
+           "pct_big": 100 * e.loc[big, "n_eps_loose"].sum() / e.n_eps_loose.sum()}
+    out["pct"] = 100 * out["plasmids"] / out["scored"]
+    assert out["scored"] == 9168 and out["regions"] == 497 and out["plasmids"] == 305 and out["strict"] == 125
+    assert out["n_big"] == 115 and round(out["pct_big"]) == 52
+    return out
+
+
+def check_size_control():
+    """The size-control audit (derived/audit/size_control.csv) as the slides quote it."""
+    z = pd.read_csv(os.path.join(D, "audit", "size_control.csv"))
+
+    def is_(section, term, size, want, variant="all clusters"):
+        q = z[(z.section == section) & (z.term == term) & (z.size_model == size) & (z.variant == variant)]
+        assert len(q) == 1, (section, term, size)
+        got = tuple(round(q.iloc[0][k], 2) for k in ("rr", "lo", "hi"))
+        assert got == want, (section, term, size, got)
+        return q.iloc[0]
+
+    fwd, rev = "rCGC count ~ carries a BGC", "BGC count ~ carries an rCGC"
+    assert is_("1 Q1", fwd, "deciles", (1.65, 1.23, 2.20)).n == 2966
+    assert round(is_("1 Q1", fwd, "quadratic", (1.40, 1.00, 1.97)).p_max, 3) == 0.053
+    is_("1 Q1", fwd, "spline6", (1.14, 0.82, 1.58), "shared DNA removed from both")
+    is_("1 Q1", rev, "spline6", (0.88, 0.58, 1.35))
+    q1 = z[(z.section == "1 Q1") & (z.term == fwd) & (z.variant == "all clusters")].sort_values("dqaic")
+    assert len(q1) == 9 and (q1.p_max < 0.05).sum() == 4 and (q1.p_max.iloc[:2] >= 0.05).all()
+    assert q1.size_model.iloc[-1] == "deciles" and round(q1.dqaic.iloc[-1]) == 169
+    best = z[(z.section == "1 Q1") & (z.term == fwd) & z.variant.str.endswith("both") & (z.size_model != "deciles")]
+    assert (best.p_max > 0.05).all()
+    # orders, poles, spread: worst Holm over the three size models
+    w = z[z.holm.notna() & z.section.str[0].isin(["4", "6"])].groupby(["section", "term"]).holm.agg(["max", "min", "size"])
+    assert (w["size"] == 3).all()
+    for o, want in [("Bacillales", 2.2e-5), ("Enterobacterales", 0.23), ("Lactobacillales", 0.20), ("Streptomycetales", 0.23)]:
+        assert abs(w.loc[("4 Q2 rate", o), "max"] / want - 1) < 0.05, (o, w.loc[("4 Q2 rate", o), "max"])
+    assert round(w.loc[("4 Q2 rate", "Lactobacillales"), "min"], 4) == 0.0011
+    assert w.loc["4 Q2 balance"].loc[["Streptomycetales", "Bacillales", "Pseudomonadales"], "max"].max() < 0.029
+    assert w.loc["4 Q2 poles", "max"].max() < 0.006
+    assert round(w.loc[("6 Q6 spread (odds ratio)", "x_taxfam c0.30"), "max"], 3) == 0.034
+    assert [round(w.loc[("6 Q6 spread (odds ratio)", k + " c0.30"), "max"], 2) for k in ("x_genus", "x_order")] == [0.14, 0.13]
+    # mobility
+    tr = z[z.section == "5 Q5 transfer region"].set_index("variant")
+    assert [round(100 * x) for x in tr.share_explained.loc[["20 kb discounted", "30 kb discounted", "40 kb discounted"]]] == [28, 42, 57]
+    assert round(tr.rr["30 kb discounted"], 2) == 0.85
+    q5 = z[(z.section == "5 Q5") & (z.term == "conjugative")].p_max      # smallest of six tests, so Holm = 6p
+    assert len(q5) == 3 and round(6 * q5.max(), 2) == 0.25
+    # slide 22: every rCGC claim that holds in the full set also holds in both KofamScan-filtered sets
+    def holds(suffix):
+        t = pd.read_csv(os.path.join(D, "audit", "size_control%s.csv" % suffix))
+        t = t[t.holm.notna() & ~t.section.str.startswith("7 ")].groupby(["section", "term"]).holm.max()
+        return set(t[t < 0.05].index)
+    full = holds("")
+    assert len(full) == 13 and full <= holds("_run2_nocontra") and full <= holds("_run2_anchor")
+    # EPS
+    is_("2 Q7", "rCGC count ~ carries EPS", "deciles", (1.66, 1.26, 2.19), "all EPS calls")
+    is_("2 Q7", "rCGC count ~ carries EPS", "quadratic", (1.24, 0.93, 1.65), "all EPS calls")
+    above = "RR above / RR below 1 Mb"
+    is_("3 interaction", "rCGC count ~ carries EPS, all", "deciles", (1.02, 0.54, 1.92), above)
+    is_("3 interaction", "EPS count, all, mobilizable", "linear", (2.01, 1.10, 3.69), above)
+    for o in ("Enterobacterales", "Bacillales"):
+        q = z[(z.section == "7 Q7 EPS rate") & (z.term == o) & (z.variant == "all EPS calls")]
+        assert len(q) == 3 and (q.holm < 0.05).all() and q.rr.between(0.09, 0.152).all(), o
+    q = z[(z.section == "7 Q7 EPS mobility") & (z.term == "mobilizable")].groupby("variant").holm.max()
+    assert q["all EPS calls"] > 0.05 > q["strict EPS calls"]
+    # raw-data slides
+    om = pd.read_csv(os.path.join(FIG, "fig_order_map.csv")).set_index("order")
+    assert [(int(om.rcgc[o]), int(om.bgc[o])) for o in ("Pseudomonadales", "Bacillales", "Streptomycetales")] == [(38, 6), (23, 128), (15, 67)]
+    near = om[om.bgc > 0].rcgc_per_mb / om[om.bgc > 0].bgc_per_mb
+    assert len(om) == 17 and near.between(0.5, 2).sum() == 9
+    c = pd.read_csv(os.path.join(D, "run2", "rcgc_counts_full.csv"))
+    b = c[c.size_bp >= 50e3]
+    assert (((b.n_rcgc > 0) & (b.n_bgc > 0)).sum(), ((b.n_rcgc > 0) & (b.n_bgc == 0)).sum(),
+            ((b.n_rcgc == 0) & (b.n_bgc > 0)).sum()) == (389, 271, 437)
+
+
+def check_numbers():
+    """Statistics behind the slides, read back from derived/ and figures/. Checked number by number
+    on 11 and 12 December 2026. A failed assert means the data moved: fix the slide text, not the
+    assert."""
+    rd = lambda *p: pd.read_csv(os.path.join(D, *p))
+    c = rd("run2", "rcgc_counts_full.csv").merge(rd("mobsuite_typing.csv")[["accession", "predicted_mobility"]],
+                                                 on="accession")
+    tr = c.predicted_mobility.isin(["conjugative", "mobilizable"])
+    assert c[tr].n_rcgc.sum() == 802 and round(100 * c[tr].mb.sum() / c.mb.sum()) == 58
+    assert (c.n_rcgc > 0).sum() == 679
+    assert round(100 * (c.size_bp < 50e3).mean()) == 57 and c[c.size_bp < 50e3].n_rcgc.sum() == 19
+    mt = rd("plasmid_master_table_ptu.csv")
+    assert len(mt) == 9183 and round(mt.size_bp.sum() / 1e6, 1) == 917.4
+    assert round(100 * (mt[mt.order == "Rhizobiales"].n_bgc > 0).mean()) == 60
+    k = rd("rcgc_kofam_support.csv")
+    assert k.n_core.median() == 2 and round(100 * (k.n_core >= 2).mean()) == 78
+    st = k.state.value_counts()
+    assert st.sum() == 1715 and round(100 * st["supported"] / st.sum(), 1) == 78.5 \
+        and round(100 * st["contradicted"] / st.sum(), 1) == 12.5
+    assert (k.state == "supported").sum() == 1346
+    con = k[k.state == "contradicted"].rule.value_counts()
+    assert round(100 * con.iloc[:3].sum() / con.sum()) == 69
+    assert set(con.index[:3]) == {"3-Oxoadipate", "D-Lysine_aminoadipate", "Catechol_ortho"}
+    assert rd("run2_nocontra", "rcgc_counts_full.csv").n_rcgc.sum() == 1343
+    r1 = rd("run1_rerun", "rcgc_counts_full.csv")[["accession", "n_rcgc"]]
+    mm = c.merge(r1, on="accession", suffixes=("", "_1"))
+    assert r1.n_rcgc.sum() == 1506 and (mm.n_rcgc != mm.n_rcgc_1).sum() == 3
+    rk = rd("rule_kofam_support.csv")
+    assert len(rk) == 49 and (rk.support == "supported").sum() == 30
+    assert rk[rk.n_rcgc >= 20].n_rcgc.sum() == 1578 and rk.n_rcgc.sum() == 1784
+    sub = rd("run2", "substrate_profiles_by_order.csv").set_index(["order", "category"]).share
+    assert [round(100 * sub[x]) for x in [("Pseudomonadales", "Aromatic"), ("Lactobacillales", "Carbohydrate"),
+                                          ("Rhizobiales", "Organic-acid")]] == [64, 81, 34]
+    assert len(rd("run2", "rcgc_protoclusters.csv")) == 1802
+    o = rd("run2", "order_models_clustered.csv").set_index(["model", "order"])
+    for (mdl, term), rr, lo, hi in [(("B_contrast", "Pseudomonadales vs Bacillales"), 38.35, 9.2, 160.0),
+                                    (("B_contrast", "Pseudomonadales vs Streptomycetales"), 41.38, 10.5, 162.6)]:
+        r = o.loc[(mdl, term)]
+        assert (round(r.rr, 2), round(r.lo_species, 1), round(r.hi_species, 1)) == (rr, lo, hi)
+    assert round(o.loc[("B_rcgc_bgc_balance", "Pseudomonadales")].rr, 2) == 7.58
+    assert round(o.loc[("A_rcgc_rate", "Pseudomonadales")].rr, 2) == 1.37
+    nc = rd("run2_nocontra", "order_models_clustered.csv").set_index(["model", "order"]).rr
+    assert [round(nc[("B_contrast", "Pseudomonadales vs %s" % x)]) for x in ("Bacillales", "Streptomycetales")] == [38, 43]
+    mob = rd("run2", "mobility_models.csv").set_index(["model", "term"]).rr
+    assert round(mob[("A rCGC", "conjugative")], 2) == 0.75 and round(mob[("A rCGC", "mobilizable")], 2) == 0.97
+    bs = rd("run2", "bigscape_clusters.csv").type.value_counts()
+    assert bs["rCGC"] == 1507 and bs["BGC"] == 1554
+    audit = open(os.path.join(D, "audit", "audit_statistics.txt")).read()
+    for pat in [r"Pseudomonadales vs Enterobacterales\s+7\.84\s+0\.0041\s+0\.0041",
+                r"Streptomycetales\s+0\.18\s+5\.4e-10\s+6\.5e-09", r"x_taxfam c0\.30 base\s+6\.85\s+0\.0032\s+0\.034",
+                r"rCGC ~ BGC  n=2966  carries >= 1 of the other type: RR 1\.65 \(1\.29-2\.11, species\)"]:
+        assert re.search(pat, audit), pat
+    check_size_control()
+    e = rd("eps", "eps_counts.csv")
+    rules = rd("eps", "eps_protoclusters.csv").groupby("accession").rule.apply(set)
+    for name, want in [("psymb", (15, 15)), ("psyma", (15, 0))]:
+        acc = e[e.plasmid_name.fillna("").str.strip().str.lower() == name].accession
+        hit = sum(a in rules.index and any("uccinoglycan" in r for r in rules[a]) for a in acc)
+        assert (len(acc), hit) == want, (name, len(acc), hit)
+
+
+# ---------------------------------------------------------------- this deck
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
-    P.ROOT, "docs", "PlasmidProject_Brief_%s.pptx" % date.today().isoformat())
+    ROOT, "docs", "PlasmidProject_Brief_%s.pptx" % date.today().isoformat())
 FOOTER = "Zian Asif  |  Universidad de Salamanca, plasmid project, short version"
 
 # docs/brief_deck_references.csv: citation data as PubMed returns it, the statement each paper
 # supports, and whether its abstract or its full text was read. REFS: label, reference, DOI, PMID, title.
-_r = pd.read_csv(os.path.join(P.ROOT, "docs", "brief_deck_references.csv"), dtype=str, keep_default_na=False)
+_r = pd.read_csv(os.path.join(ROOT, "docs", "brief_deck_references.csv"), dtype=str, keep_default_na=False)
 REFS = {r.key: (r.label, r.reference, r.doi, r.pmid, r.title, r.read) for r in _r.itertuples()}
 _used, _on_slide = [], []
 
@@ -48,7 +421,7 @@ def ref(*keys):
             _used.append(k)
         if k not in _on_slide:
             _on_slide.append(k)
-    return (" (" + "; ".join(REFS[k][0].replace(" ", P.NBSP) for k in keys) + ")", {"color": GREY})
+    return (" (" + "; ".join(REFS[k][0].replace(" ", NBSP) for k in keys) + ")", {"color": GREY})
 
 
 def link_dois(shape):
@@ -73,7 +446,7 @@ def cited(s, lead="", size=11):
     """The line under the take-home: the DOI of each paper cited on this slide."""
     runs = [lead] if lead else []
     for i, k in enumerate(_on_slide):
-        runs += [("  |  " if i else "") + REFS[k][0].replace(", preprint", "").replace(" ", P.NBSP) + "  ", (REFS[k][2], {})]
+        runs += [("  |  " if i else "") + REFS[k][0].replace(", preprint", "").replace(" ", NBSP) + "  ", (REFS[k][2], {})]
     link_dois(tb(s, 0.62, 6.48, 12.1, 0.4, [runs], size=size, color=GREY))
     _on_slide.clear()
 
@@ -125,7 +498,7 @@ def check_brief():
     assert round(c.bgc_pct["NC_004808.2"]) == 88 and c.NRPS["NC_010924.1"] == 1
     b = c[c.plasmid_name.fillna("").str.strip().str.lower() == "psymb"]
     proto = p[p.rule == "Protocatechuate_ortho"].accession
-    assert len(b) == 15 and b.index.isin(proto).all()            # succinoglycan 15 of 15: long deck's check
+    assert len(b) == 15 and b.index.isin(proto).all()            # succinoglycan 15 of 15: see check_numbers()
     assert not any("omoserine" in r for r in p.rule.unique())
     # size
     assert len(c[c.size_bp < 10e3]) == 2565 and c[c.size_bp < 10e3].n_rcgc.sum() == 0
@@ -153,17 +526,17 @@ def check_brief():
 
 
 def main():
-    P.check_numbers()
+    check_numbers()
     check_brief()
-    chk = subprocess.run([sys.executable, os.path.join(P.HERE, "check_figures.py")], capture_output=True, text=True)
+    chk = subprocess.run([sys.executable, os.path.join(HERE, "check_figures.py")], capture_output=True, text=True)
     assert chk.returncode == 0, "check_figures.py failed:\n" + chk.stdout[-3000:] + chk.stderr
-    size, orders, mob, sub, hr, spread = P.load()
-    eps = P.eps_numbers()
+    size, orders, mob, sub, hr, spread = load()
+    eps = eps_numbers()
     f = spread.loc["x_taxfam"]
     assert (round(100 * f.rCGC), round(100 * f.BGC), round(f["or"], 2)) == (22, 7, 6.85)
     assert hr[["IV", "V", "VI"]].sum() == 12
 
-    prs = Presentation(P.TEMPLATE)
+    prs = Presentation(TEMPLATE)
     slides = list(prs.slides)
     assert len(slides) == 19, "unexpected template"
     grey_links(prs)
@@ -175,13 +548,13 @@ def main():
             sldIdLst.remove(sid)
 
     # 1. title
-    P.set_lines(P.by_name(title_s, "TextBox 2"), ["Short version, 12 December 2026"])
-    P.set_lines(P.by_name(title_s, "TextBox 4"), ["What can plasmids break down?"])
-    P.set_lines(P.by_name(title_s, "TextBox 5"), ["Catabolic gene clusters on 9,183 plasmids,",
+    set_lines(by_name(title_s, "TextBox 2"), ["Short version, 12 December 2026"])
+    set_lines(by_name(title_s, "TextBox 4"), ["What can plasmids break down?"])
+    set_lines(by_name(title_s, "TextBox 5"), ["Catabolic gene clusters on 9,183 plasmids,",
                                                   "measured against the clusters that make things"])
-    P.set_lines(P.by_name(title_s, "TextBox 6"), ["Zian Asif, PhD, with Dr. Zaki Saati-Santamaría, Universidad de Salamanca",
+    set_lines(by_name(title_s, "TextBox 6"), ["Zian Asif, PhD, with Dr. Zaki Saati-Santamaría, Universidad de Salamanca",
                                                   "Results, the papers behind them, and the take-home message"])
-    t7 = P.by_name(title_s, "TextBox 7")
+    t7 = by_name(title_s, "TextBox 7")
     t7._element.getparent().remove(t7._element)
     notes(title_s, "The short version of the progress report. The full deck, PlasmidProject_ProgressReport_2026-12-12.pptx, "
                    "is the backup for questions on methods and statistics.")
@@ -241,7 +614,7 @@ def main():
                anchor=MSO_ANCHOR.MIDDLE)
             x += w
         y += rh
-        rect(s, 0.62, y, W, 0.012 if i < 4 else 0.02, P.RULE if i < 4 else INK)
+        rect(s, 0.62, y, W, 0.012 if i < 4 else 0.02, RULE if i < 4 else INK)
     take(s, "the calls fit known biology; breakdown of anything outside the tool's 59 rules goes uncounted")
     cited(s)
     notes(s, "These five plasmids are in our set and are described in papers we cite, so they are examples, not a random sample. "
@@ -266,8 +639,8 @@ def main():
     result(prs, blank, "Result 2: lineage", "The balance depends on the host: two opposite poles", "fig_order_map", 6.9,
            "Scatter: rCGCs per Mb against BGCs per Mb for 17 orders; Pseudomonadales far above the line, Bacillales and Streptomycetales far below",
            "This study, raw rates, plasmids ≥ 50 kb, orders with ≥ 40 plasmids. Circle area: DNA scanned.",
-           [("38×", "higher rCGC:BGC ratio in Pseudomonadales than in Bacillales (CI" + P.NBSP + "9.2-160)"),
-            ("41×", "higher than in Streptomycetales (CI" + P.NBSP + "10.5-163)")],
+           [("38×", "higher rCGC:BGC ratio in Pseudomonadales than in Bacillales (CI" + NBSP + "9.2-160)"),
+            ("41×", "higher than in Streptomycetales (CI" + NBSP + "10.5-163)")],
            "At equal size. The *Pseudomonas* end comes from few BGCs (6 on 143 plasmids), not from extra rCGCs.",
            [["pWW0 of *Pseudomonas putida* is the best studied catabolic plasmid", ref("Greated")],
             ["Giant linear *Streptomyces* plasmids carry antibiotic clusters", ref("Kinashi")],
@@ -311,7 +684,7 @@ def main():
     result(prs, blank, "Result 5: breaking down vs making", "No robust link between the two cluster types", "fig_size_ladder", 7.1,
            "Forest plot: rate ratios under nine ways of controlling size; the link falls from 1.65 to about 1.4, and to about 1.14 without shared DNA",
            "This study, one test under nine size controls. Red: our first version, now withdrawn.",
-           [("1.40", "times the rCGC rate when a BGC is present (1.00-1.97, p" + P.NBSP + "0.053; size as a curve)"),
+           [("1.40", "times the rCGC rate when a BGC is present (1.00-1.97, p" + NBSP + "0.053; size as a curve)"),
             ("1.14", "after removing DNA that both clusters share (0.82-1.58)")], None,
            [["Both rise with size: metabolic genes with plasmid length", ref("Maddamsetti"),
              ", secondary metabolism with genome size", ref("Konstantinidis")],
@@ -373,7 +746,7 @@ def main():
             ("Spread across hosts", "only 12 plasmid lineages with a broad host range", "Not testable", "needs more plasmids")]
     st = {(i, 0): {"bold": True} for i in range(7)}
     st.update({(i, 2): {"bold": True, "color": CLARET} for i in range(7)})
-    P.rule_table(s, 0.62, 1.5, [2.95, 4.7, 1.4, 3.05], ["Finding", "Evidence", "Strength", "Limit to state"], [list(r) for r in rows],
+    rule_table(s, 0.62, 1.5, [2.95, 4.7, 1.4, 3.05], ["Finding", "Evidence", "Strength", "Limit to state"], [list(r) for r in rows],
                  row_h=0.515, size=14, head_size=14, styles=st)
     rect(s, 0.62, 5.78, 12.1, 0.62, BAND)
     tb(s, 0.87, 5.78, 11.6, 0.62, [[("Known bias:  ", {"bold": True, "color": CLARET}), "Enterobacterales supply 36% of our plasmids ≥ 50 kb, "
@@ -405,7 +778,7 @@ def main():
         tb(s, 0.72, y, 3.7, 0.75, a, size=19, bold=True, color=(GREY if a == "Next" else INK), anchor=MSO_ANCHOR.MIDDLE)
         tb(s, 4.5, y, 8.2, 0.75, [b], size=16, anchor=MSO_ANCHOR.MIDDLE)
         if i:
-            rect(s, 0.62, y - 0.04, 12.1, 0.012, P.RULE)
+            rect(s, 0.62, y - 0.04, 12.1, 0.012, RULE)
     cited(s)
     notes(s, "If people remember one sentence, it is the one in the band: size and lineage, not mobility and not what the plasmid "
              "makes. The wording is careful on purpose. 'No robust link' is not the same as 'no link', and crossing lineages is not "
@@ -419,7 +792,7 @@ def main():
     for col, part in enumerate((keys[:half], keys[half:])):
         paras = []
         for k in part:
-            paras += [REFS[k][1], [(REFS[k][2], {}), ("   PMID" + P.NBSP + REFS[k][3] if REFS[k][3] else "", {"color": GREY})]]
+            paras += [REFS[k][1], [(REFS[k][2], {}), ("   PMID" + NBSP + REFS[k][3] if REFS[k][3] else "", {"color": GREY})]]
         box = tb(s, 0.62 + col * 6.15, 1.42, 5.95, 5.4, paras, size=10)
         for i, p in enumerate(box.text_frame.paragraphs):
             p.space_after = Pt(0 if i % 2 == 0 else 3.5)

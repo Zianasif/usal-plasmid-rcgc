@@ -137,7 +137,7 @@ every running WSL job, so do it between batches.
 
 Bakta was the first choice and is deferred (`docs/PIPELINE.md`); its scripts
 (`run_bakta.py`, `run_rhizo_bakta_one.sh`, `setup_annotation_envs.sh`, the Bakta part of
-`fetch_annotation_dbs.sh`) were removed 2026-12-11; recover from commit 371e3ba if needed.
+`fetch_annotation_dbs.sh`) were removed 2026-12-11.
 
 ### KofamScan
 
@@ -196,9 +196,9 @@ Each `.gbk` is checked (one record, named by the accession, File S1 length, no "
 species" placeholder) before `.ok` is written. `--gcode 4` goes to Mycoplasmatales and
 Entomoplasmatales, and `--kingdom Archaea` to the 169 archaeal plasmids.
 
-**Check against 2023:** `python3 scripts/check_prokka_vs_2023.py` compares our CDS with
-Zaki's inside his BGC regions. Region-file coordinates are local: `Orig. start` is
-0-based, so absolute = local + Orig. start.
+**Checked against 2023** (2026-12-10): inside Zaki's BGC regions, our Prokka run gives back all
+39,205 of his CDS. If you compare coordinates yourself, remember that region files use local
+ones: `Orig. start` is 0-based, so absolute = local + Orig. start.
 
 ## Analysis phase as run, 2026-12-10
 
@@ -207,13 +207,14 @@ start with `scripts/` or `derived/`.
 
 1. **Annotation and rhizoSMASH run 2:** `bash scripts/run_annotation_batch.sh`. Runs
    Prokka, then rhizoSMASH on Prokka's GenBank
-   (`RHIZO_JOBS`, default jobs+1; keep ≤6 on 7.6 GB), then the 2023 gene-call check and
-   `compare_runs.py`, then `kofam_prepare.py run2`. Log `logs/annotation_batch.log`.
+   (`RHIZO_JOBS`, default jobs+1; keep ≤6 on 7.6 GB), then `kofam_prepare.py run2`.
+   Log `logs/annotation_batch.log`.
    rhizoSMASH run 2 took 76 min at 6 parallel. The 15 plasmids with no Prokka CDS end
    in `logs/rhizo_prokka_failures.txt` as "all records skipped". That is expected,
    because there are no genes to scan.
 2. **Q1–Q3 on a run:** `bash scripts/run_analyses.sh run1|run2|run2_nocontra|run2_anchor`
-   (about 75 s each). Then `python3 scripts/compare_findings.py <dirA> <dirB> [labelA labelB]`.
+   (about 75 s each). Each `derived/*/findings_*.csv` puts the conclusions of two runs side
+   by side.
    - `run1` writes to `derived/run1_rerun/` and must equal `derived/`.
    - The two `run2_*` variants need the keep lists from step 3.
 3. **KofamScan:**
@@ -223,7 +224,7 @@ start with `scripts/` or `derived/`.
      `derived/rule_expected_kos.csv` and writes the keep lists.
    - Rebuild the key with `python3 scripts/rule_expected_kos.py` after editing it.
 4. **BiG-SCAPE.** The 105-cluster feasibility subset (15 min on 3 cores) was picked by
-   `select_bigscape_subset.py`, removed 2026-12-11; recover from commit 371e3ba if needed; its manifests stay in `derived/`.
+   `select_bigscape_subset.py`, removed 2026-12-11; its manifests are still in `derived/`.
    **Full set, core-trimmed** (the Q6 result, FINDINGS 9):
    ```bash
    W=/home/zian/usal-plasmids/work; P=/home/zian/micromamba/envs/bigscape/bin/python
@@ -238,12 +239,12 @@ start with `scripts/` or `derived/`.
        bash scripts/run_bigscape.sh > /home/zian/usal-plasmids/logs/bigscape_$s.log 2>&1 &
    done                                                                  # 31 min each, together
    cd scripts && USAL_DERIVED=../derived/run2 python3 bigscape_families.py
-   # KofamScan sensitivity, figures to a scratch folder:
+   # KofamScan sensitivity:
    USAL_DERIVED=../derived/run2_nocontra USAL_RCGC_KEEP=../derived/rcgc_keep_nocontra.csv \
-     USAL_FIGURES=/tmp/fig_nocontra python3 bigscape_families.py
+     python3 bigscape_families.py
    ```
-   `bigscape_families.py` runs under the system python; it calls `bigscape_layout.py` in
-   the bigscape env (networkx) for the network figure.
+   `bigscape_families.py` runs under the system python and only writes tables.
+   `make_figures.py` draws `fig_family_spread` from them.
 5. **MOB-suite:**
    - `python3 scripts/run_mobsuite_batches.py --jobs 4 --batch 100` runs `mob_typer --multi`
      in 92 batches of 100, dealt round-robin by size. That is about 6 min per batch with

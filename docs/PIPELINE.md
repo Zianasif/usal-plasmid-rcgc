@@ -53,9 +53,9 @@ test those results rather than assume them.
   comparison. Its database ships with the package, and it needs little RAM. Bakta is
   the better general annotator, but its 32 GB database is not practical on the current
   connection. Use it later, e.g. for the biodegradation project; its scripts were
-  removed 2026-12-11; recover from commit 371e3ba if needed.
-- **Measured, not assumed:** `scripts/check_prokka_vs_2023.py` compares our CDS calls
-  with Zaki's inside his 2023 BGC regions: exact, same stop codon, or missing.
+  removed 2026-12-11.
+- **Measured, not assumed:** we matched each of Zaki's 39,205 CDS inside his 2023 BGC
+  regions against our calls (exact, same stop codon, or missing) and got every one back.
 - **One run per plasmid**: Prodigal trains on its input.
 - **The naming fix.** In 2023 Prokka renamed each record `<TAG>_1`, with TAG taken from
   the MD5 of the input file. That is recovered for the old output (PROVENANCE section 1)
@@ -170,7 +170,7 @@ biosynthetic domains, groups catabolic clusters by real homology or dumps them a
 families need another approach, e.g. clustering on shared KOs or protein identity.
 
 **Run 2026-12-10** on the run-2 subset (105 clusters; FINDINGS 9). On run 2,
-`select_bigscape_subset.py` (removed 2026-12-11; recover from commit 371e3ba if needed) must read the rule from the protocluster features only:
+`select_bigscape_subset.py` (removed 2026-12-11) must read the rule from the protocluster features only:
 Prokka gives every CDS a `/product=` too, and a whole-file search matched nothing. Fixed;
 on run 1 the fixed script reproduces the original 104-cluster manifest byte for byte.
 `BIGSCAPE_CORES` sets the core count (default 6).
@@ -226,10 +226,9 @@ once it exists.
   1. `scripts/audit_size_control.py` (a few minutes);
   2. `scripts/make_figures.py`, then `scripts/make_figures.R` (R env `rplots`);
   3. `scripts/check_figures.py`, which recomputes every plotted value from `derived/`;
-  4. `scripts/make_progress_deck.py`, which runs the checker and its own number checks, and
-     stops if either fails;
-  5. `scripts/make_brief_deck.py`, the short version, with the same checks. Its citations and
-     the statement each paper supports are in `docs/brief_deck_references.csv`.
+  4. `scripts/make_brief_deck.py`. It runs the checker plus its own number checks, and stops
+     if either one fails. `docs/brief_deck_references.csv` holds its citations and the
+     statement each paper supports.
 
 ## Decision points
 
@@ -242,7 +241,7 @@ once it exists.
 | MOB-suite | **a result, and it is negative**: no enrichment on mobile plasmids. MOB cluster added as third SE scheme; every robust Q2 term survives it |
 | BiG-SCAPE test | **not for families on full regions** (flanks dominate); core-trimmed rerun chosen |
 | BiG-SCAPE, full set trimmed | **a result**: rCGC families spread across lineages more than BGC families (genus OR 2.5, taxonomic family 6.9, order 11; robust, holds on both KofamScan sets); mobility no effect |
-| BiG-SCAPE trimming check, 2026-12-11 | **rationale holds**, checked in the 1.1.8 code and the BiG-SCAPE 2.0 paper (FINDINGS 9a). Our BGC families differ from Zaki's 2023 run (ARI 0.57; ours coarser), which makes the rCGC-vs-BGC spread comparison conservative (`scripts/compare_bigscape_2023.py`). **Pending, deferred by Zian:** rerun rCGCs and BGCs with BiG-SCAPE 2.0 (full regions with core-aware alignment, and `--record-type proto_core`) as a sensitivity check |
+| BiG-SCAPE trimming check, 2026-12-11 | **rationale holds**, checked in the 1.1.8 code and the BiG-SCAPE 2.0 paper (FINDINGS 9a). Our BGC families differ from Zaki's 2023 run (ARI 0.57; ours coarser), which makes the rCGC-vs-BGC spread comparison conservative. **Pending, deferred by Zian:** rerun rCGCs and BGCs with BiG-SCAPE 2.0 (full regions with core-aware alignment, and `--record-type proto_core`) as a sensitivity check |
 | epsSMASH, 2026-12-11 | **a census, not an association**: positive control passes (succinoglycan on every pSymB, no pSymA). Robust: Enterobacterales and Bacillales lower than Rhizobiales. EPS–rCGC coupling is not robust (leftover size); the mobilizable excess sits mainly above 1 Mb and fails the both-tiers rule; conjugative deficit holds for all calls but not strict (provisional) |
 | correctness audit, 2026-12-11 | **data and code correct**: 0 mismatches from raw outputs, every table reproduces byte for byte. **Statistics tightened**: Holm now required. Lost: Lactobacillales rate, Xanthomonadales/Rhodospirillales/Micrococcales, the conjugative deficit; BiG-SCAPE c0.30 genus/order FDR-only. Q1 reworded (FINDINGS 11) |
 | size-control audit, 2026-12-12 | **two claims withdrawn**: the 1.65x rCGC–BGC coupling (1.40, p 0.053 with a curve; 1.14 without shared DNA) and the robustly lower Enterobacterales rCGC rate (Holm 0.040 with a line, 0.18–0.23 with a curve). **Holds under all three size models**: the Q2 poles, the lower Bacillales rate, the Q6 spread across taxonomic families, the EPS order deficits. The rCGC claims also hold on both KofamScan-filtered sets (the EPS ones do not use rCGC calls); KofamScan rerun from scratch is byte-identical (FINDINGS 13f) |
@@ -267,7 +266,7 @@ is the connection, not WSL.** At those rates the Bakta env takes hours and the 3
 database takes days. Nothing was half-installed: the interrupted env was removed.
 
 This is why annotation switched to Prokka, whose database ships with its package. The
-Bakta scripts were removed 2026-12-11; recover from commit 371e3ba if needed. The other databases:
+Bakta scripts were removed 2026-12-11. The other databases:
 ```bash
 bash scripts/fetch_annotation_dbs.sh kofam       # KEGG profiles + ko_list
 bash scripts/fetch_annotation_dbs.sh mobsuite

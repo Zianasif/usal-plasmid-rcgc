@@ -68,10 +68,10 @@ coordinates and products. **The match also proves our 9,183 FASTAs are byte-iden
 the files Prokka read in 2023**, which is a stronger check than the length comparison
 above.
 
-For Zaki, `scripts/make_naming_kit.py` (2026-12-13) packages this as `share/prokka_naming/`.
-It contains a standalone tool, `prokka_tag_map.py`, for any Prokka run, and the 2023 regions
-and BiG-SCAPE `Network_Annotations_Full.tsv` with the plasmid rows named (1,560 of
-1,560). The tool was tested on real Prokka 1.14.6 runs with `--compliant` and `--centre`.
+On 2026-12-13 this went to Zaki as a naming kit: a standalone tool, `prokka_tag_map.py`, that
+works on any Prokka run, plus the 2023 regions and BiG-SCAPE `Network_Annotations_Full.tsv`
+with the plasmid rows named (1,560 of 1,560). The tool was tested on real Prokka 1.14.6
+runs with `--compliant` and `--centre`.
 
 ## 2. Supplementary tables from the 2023 paper
 

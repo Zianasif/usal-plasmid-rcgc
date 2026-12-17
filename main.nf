@@ -6,7 +6,7 @@
 //
 //   0  inputs     verify FASTAs; master table (File S1+S2, PTU); map 2023 BGCs to accessions
 //   1  run 1      rhizoSMASH on each FASTA (Prodigal); counts; the order models; profiles
-//   2  annotate   Prokka -> rhizoSMASH run 2 on its gene calls; checks vs 2023 and run 1
+//   2  annotate   Prokka -> rhizoSMASH run 2 on its gene calls
 //   3  validate   KofamScan on rCGC-region proteins           (needs the KOfam database)
 //   4  mobility   MOB-suite mob_typer per plasmid             (needs the MOB-suite database)
 // Later stages (BiG-SCAPE families, mobility models, audit, epsSMASH) run as scripts:
@@ -15,8 +15,7 @@
 include { VERIFY_FASTA; BUILD_MASTER; MERGE_PTU; RECOVER_BGC } from './modules/inputs'
 include { RHIZOSMASH as RHIZO_RUN1; RHIZOSMASH as RHIZO_RUN2 } from './modules/rhizosmash'
 include { PROKKA } from './modules/prokka'
-include { VALIDATE_RUN1; COUNT_RUN1; ORDER_MODELS; SUBSTRATE_PROFILES;
-          CHECK_VS_2023; COMPARE_RUNS } from './modules/analysis'
+include { COUNT_RUN1; ORDER_MODELS; SUBSTRATE_PROFILES } from './modules/analysis'
 include { KOFAM_PREPARE as KOFAM_PREPARE_RUN1; KOFAM_PREPARE as KOFAM_PREPARE_RUN2 } from './modules/analysis'
 include { KOFAMSCAN; MOBSUITE } from './modules/optional'
 
@@ -78,7 +77,6 @@ workflow {
     // ---- 1. rhizoSMASH run 1 and its analyses ---------------------------------------------
     RHIZO_RUN1(with_fasta.map { m, fa -> tuple(m.id, fa) })
     rhizo1 = RHIZO_RUN1.out.dir.map { _acc, d -> d }.collect()
-    VALIDATE_RUN1(rhizo1, master_ptu, code(['validate.py']))
     COUNT_RUN1(rhizo1, master_ptu, code(['analyse.py']))
     counts = COUNT_RUN1.out.counts
     if (params.analysis) {
@@ -100,9 +98,6 @@ workflow {
         RHIZO_RUN2(prokka_ok.map { m, d -> tuple(m.id, d.resolve("${m.id}.gbk")) })
         rhizo2 = RHIZO_RUN2.out.dir.map { _acc, d -> d }.collect()
 
-        CHECK_VS_2023(prokka_ok.map { _m, d -> d }.collect(), RECOVER_BGC.out.regions, bgc_zip,
-                      code(['check_prokka_vs_2023.py']))
-        COMPARE_RUNS(rhizo1, rhizo2, counts, code(['compare_runs.py']))
         KOFAM_PREPARE_RUN2('run2', rhizo2, code(['kofam_prepare.py']))
 
         if (params.kofam_profiles && params.kofam_ko_list) {

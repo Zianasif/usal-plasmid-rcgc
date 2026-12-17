@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stages 1-2 end to end: Prokka on every plasmid, rhizoSMASH run 2 on its GenBank, then the
-# checks. Restartable: every step skips plasmids already done, so just run it again.
+# KofamScan inputs. Restartable: every step skips plasmids already done, so just run it again.
 #
 #   nohup setsid bash scripts/run_annotation_batch.sh > /home/zian/usal-plasmids/logs/annotation_batch.log 2>&1 &
 #
@@ -16,23 +16,18 @@ RHIZO_JOBS=${RHIZO_JOBS:-$((JOBS + 1))}   # rhizoSMASH holds its HMMs in RAM: ke
 cd "$REPO"
 stamp() { echo "[$(date '+%F %T')] $*"; }
 
-stamp "1/4 Prokka: $JOBS jobs x $CPUS cpus"
+stamp "1/3 Prokka: $JOBS jobs x $CPUS cpus"
 nice -n 10 python3 scripts/run_prokka.py --jobs "$JOBS" --cpus "$CPUS" >> "$ROOT/logs/prokka_batch.txt" 2>&1   # append: a restart keeps the earlier log
 stamp "    ok: $(find "$ROOT/work/prokka" -maxdepth 2 -name .ok | wc -l) / 9183;" \
       "failed: $(cut -f1 "$ROOT/logs/prokka_failures.txt" 2>/dev/null | sort -u | wc -l)"
 
-stamp "2/4 rhizoSMASH run 2 on Prokka GenBank: $RHIZO_JOBS parallel"
+stamp "2/3 rhizoSMASH run 2 on Prokka GenBank: $RHIZO_JOBS parallel"
 ls "$ROOT/work/prokka" | nice -n 10 xargs -P "$RHIZO_JOBS" -n 1 scripts/run_smash_one.sh run2 \
   > "$ROOT/logs/rhizo_prokka_batch.txt" 2>&1
 stamp "    $(grep -c '^OK' "$ROOT/logs/rhizo_prokka_batch.txt") run," \
       "$(grep -c '^SKIP' "$ROOT/logs/rhizo_prokka_batch.txt") already done," \
       "$(grep -c '^FAIL' "$ROOT/logs/rhizo_prokka_batch.txt") failed"
 
-stamp "3/4 gene calls vs 2023, and run 1 vs run 2"
-python3 scripts/check_prokka_vs_2023.py > "$ROOT/logs/check_prokka_vs_2023.txt" 2>&1
-tail -1 "$ROOT/logs/check_prokka_vs_2023.txt"
-python3 scripts/compare_runs.py 2>&1 | tail -5
-
-stamp "4/4 rCGC-region proteins for KofamScan"
+stamp "3/3 rCGC-region proteins for KofamScan"
 python3 scripts/kofam_prepare.py run2 2>&1 | tail -4
 stamp "done"

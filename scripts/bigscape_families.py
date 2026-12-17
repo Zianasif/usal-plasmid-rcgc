@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Q6: do rCGCs form families across plasmids, and do they spread across lineages more
-than BGCs do? BiG-SCAPE gene-cluster families (GCFs), statistics and figures.
+than BGCs do? BiG-SCAPE gene-cluster families (GCFs) and their statistics.
 
 usage: USAL_DERIVED=derived/run2 python3 scripts/bigscape_families.py
 
@@ -42,12 +42,11 @@ Genus synonyms folded: Ensifer -> Sinorhizobium, Shigella -> Escherichia.
 With USAL_RCGC_KEEP set (KofamScan sensitivity), rCGC regions outside the keep list are
 dropped after clustering and every family property is recomputed on the members left.
 
-Writes derived/<run>/bigscape_clusters.csv, bigscape_families.csv, bigscape_stats.csv,
-and figures/bigscape_*.png|svg each with a .csv of the plotted numbers.
+Writes derived/<run>/bigscape_clusters.csv, bigscape_families.csv and bigscape_stats.csv.
+The figure of these results, fig_family_spread, is drawn by make_figures.py.
 """
 import glob
 import os
-import subprocess
 import sys
 
 import numpy as np
@@ -56,10 +55,6 @@ import statsmodels.api as sm
 from scipy import stats
 from sklearn.metrics import adjusted_rand_score, homogeneity_completeness_v_measure
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-
 from usal_paths import DATA, REPO, derived, rcgc_keep  # noqa: E402
 
 RUNS = {"rCGC": os.environ.get("USAL_BS_RCGC") or os.path.join(DATA, "work/bigscape_rcgc_core"),
@@ -67,8 +62,6 @@ RUNS = {"rCGC": os.environ.get("USAL_BS_RCGC") or os.path.join(DATA, "work/bigsc
 CUTS = ["0.30", "0.50", "0.70"]
 MAIN = "0.30"
 OUTCOMES = ["in_family", "x_species", "x_genus", "x_taxfam", "x_order", "x_mob"]
-FIG = os.environ.get("USAL_FIGURES") or os.path.join(REPO, "figures")
-os.makedirs(FIG, exist_ok=True)
 rng = np.random.default_rng(20261210)
 STATS = []          # rows of derived/bigscape_stats.csv
 
@@ -455,186 +448,5 @@ for fam, f in F.head(12).set_index("family").iterrows():
 
 pd.DataFrame(STATS).to_csv(derived("bigscape_stats.csv"), index=False, float_format="%.6g")
 
-# =================================================================== figures
-# Reference palette (dataviz skill): slots 1-3 validated all-pairs, light surface.
-# Orange and aqua sit below 3:1 on white, hence legends, direct labels and a CSV per figure.
-INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-COL = {"rCGC": "#257de0", "BGC": "#f47230"}
-MOBCOL = {"conjugative": "#257de0", "mobilizable": "#f47230", "non-mobilizable": "#00b894"}
-plt.rcParams.update({"font.family": "sans-serif", "font.size": 9, "axes.edgecolor": AXIS,
-                     "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2,
-                     "text.color": INK, "axes.titlesize": 10, "axes.titleweight": "bold",
-                     "axes.titlecolor": INK, "axes.spines.top": False, "axes.spines.right": False,
-                     "axes.linewidth": 0.8, "legend.frameon": False, "svg.fonttype": "none"})
-
-
-def save(fig, name, table):
-    for ext in ("png", "svg"):
-        fig.savefig(os.path.join(FIG, "%s.%s" % (name, ext)), dpi=200, bbox_inches="tight",
-                    facecolor="white")
-    table.to_csv(os.path.join(FIG, name + ".csv"), index=False, float_format="%.4f")
-    plt.close(fig)
-    print("   figures/%s.png|svg|csv" % name)
-
-
-def grid(ax, axis="y"):
-    ax.grid(axis=axis, color=GRID, linewidth=0.6)
-    ax.set_axisbelow(True)
-
-
-def ptxt(p):
-    return "p < 0.001" if p < 0.001 else "p = %.2g" % p
-
-
-print("\n=== figures ===")
-# Fig 1: family size structure, small multiples by cutoff
-bins = [(1, 1, "singleton"), (2, 4, "2-4"), (5, 9, "5-9"), (10, 10 ** 6, "10+")]
-rows = []
-for c in CUTS:
-    for t in RUNS:
-        s = C[C.type == t]
-        for lo, hi, nm in bins:
-            rows.append({"cut": c, "type": t, "family_size": nm,
-                         "pct_clusters": 100 * s["famsize_" + c].between(lo, hi).mean()})
-T1 = pd.DataFrame(rows)
-fig, axes = plt.subplots(1, 3, figsize=(9.2, 3.0), sharey=True)
-xx = np.arange(len(bins))
-for ax, c in zip(axes, CUTS):
-    for j, t in enumerate(RUNS):
-        v = T1[(T1.cut == c) & (T1.type == t)].pct_clusters.values
-        ax.bar(xx + (j - 0.5) * 0.38, v, width=0.36, color=COL[t], edgecolor="white", linewidth=1,
-               label=t + "s")
-    ax.set_xticks(xx, [b[2] for b in bins])
-    ax.set_title("cutoff %s" % c, loc="left")
-    ax.set_xlabel("family size (clusters)")
-    grid(ax)
-axes[0].set_ylabel("% of clusters")
-axes[0].legend(loc="upper right")
-fig.suptitle("BiG-SCAPE gene-cluster families: rCGCs vs BGCs (core-trimmed, same settings)",
-             x=0.01, ha="left", fontsize=10, color=INK, fontweight="bold", y=1.04)
-save(fig, "bigscape_family_sizes", T1)
-
-# Fig 2: spread across lineages, c0.30, with the family-level test
-lab2 = {"x_species": ">= 2 species", "x_genus": ">= 2 genera", "x_taxfam": ">= 2 taxonomic families",
-        "x_order": ">= 2 orders", "x_mob": ">= 2 plasmid backbones\n(MOB clusters)"}
-T2 = S2[S2.cut == MAIN].set_index("outcome").loc[list(lab2)].reset_index()
-T2 = T2.merge(S2b[(S2b.cut == MAIN) & (S2b.model == "base")][["outcome", "or", "p_max", "robust"]],
-              on="outcome", how="left")
-fig, ax = plt.subplots(figsize=(7.2, 3.6))
-yy = np.arange(len(T2))[::-1]
-for j, t in enumerate(RUNS):
-    off = 0.16 if j == 0 else -0.16
-    ax.errorbar(100 * T2[t], yy + off, xerr=[100 * (T2[t] - T2[t + "_lo"]), 100 * (T2[t + "_hi"] - T2[t])],
-                fmt="o", ms=6, color=COL[t], ecolor=COL[t], elinewidth=1.5, capsize=0,
-                mec="white", mew=1, label=t + "s")
-xmax = 100 * max(T2.rCGC_hi.max(), T2.BGC_hi.max())
-for y, (_, r) in zip(yy, T2.iterrows()):
-    ax.text(xmax * 1.06, y, "OR %.2f, max %s" % (r["or"], ptxt(r.p_max)), va="center",
-            color=INK if r.robust else INK2, fontsize=8, fontweight="bold" if r.robust else "normal")
-ax.set_yticks(yy, [lab2[o] for o in T2.outcome])
-ax.set_xlim(0, xmax * 1.45)
-ax.set_xlabel("% of clusters in a family spanning ...  (95% CI, family bootstrap)")
-ax.set_title("Spread across hosts and plasmids, cutoff %s" % MAIN, loc="left", pad=22)
-ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, borderaxespad=0.2)
-grid(ax, "x")
-ax.text(0, -0.24, "Right: odds ratio rCGC vs BGC per cluster, adjusted for plasmid size, core domain types, mobility and"
-        " order;\np = largest over SEs clustered on family / species / PTU / MOB cluster. Bold: p < 0.05 under all four.",
-        transform=ax.transAxes, color=INK2, fontsize=7.5, va="top")
-save(fig, "bigscape_spread", T2)
-
-# Fig 3: cross-genus sharing by mobility class, per type
-rows = []
-for t in RUNS:
-    for m in MOBCOL:
-        s = C[(C.type == t) & (C.predicted_mobility == m)]
-        sh, lo, hi = boot_share(s, "x_genus_" + MAIN, "fam_" + MAIN)
-        rows.append({"type": t, "mobility": m, "n": len(s), "share": sh, "lo": lo, "hi": hi})
-T3 = pd.DataFrame(rows)
-fig, ax = plt.subplots(figsize=(6.4, 3.0))
-xx = np.arange(len(MOBCOL))
-for j, t in enumerate(RUNS):
-    s = T3[T3.type == t]
-    ax.errorbar(xx + (j - 0.5) * 0.22, 100 * s.share, yerr=[100 * (s.share - s.lo), 100 * (s.hi - s.share)],
-                fmt="o", ms=6, color=COL[t], elinewidth=1.5, capsize=0, mec="white", mew=1, label=t + "s")
-ax.set_xticks(xx, ["%s" % m for m in MOBCOL])
-ax.set_ylabel("% in cross-genus families")
-ax.set_ylim(bottom=0)
-ax.set_title("Cross-genus sharing by plasmid mobility (MOB-suite), cutoff %s" % MAIN, loc="left")
-grid(ax)
-ax.legend(loc="upper right")
-s3 = S3[(S3.outcome == "x_genus_" + MAIN) & S3.term.isin(["conj", "mobz"]) & S3.model.str.endswith("x_genus")]
-txt = []
-for t in RUNS:
-    for term, nm in [("conj", "conjugative"), ("mobz", "mobilizable")]:
-        r = s3[(s3.model == "%s, x_genus" % t) & (s3.term == term)]
-        if len(r):
-            r = r.iloc[0]
-            txt.append("%s %s vs non-mob: OR %.2f, max p %.2g%s" % (t, nm, r["or"],
-                       max(r.p_family, r.p_species, r.p_PTU, r.p_MOB), " (robust)" if r.robust else ""))
-ax.text(0, -0.22, "\n".join(txt) + "\nadjusted for log size, core domain types and order; p = largest over family/species/PTU/MOB clustering",
-        transform=ax.transAxes, color=INK2, fontsize=7.5, va="top")
-save(fig, "bigscape_mobility", T3)
-
-# Fig 4: substrate categories
-fig, ax = plt.subplots(figsize=(5.6, 2.9))
-yy = np.arange(len(S4))
-ax.barh(yy, 100 * S4.share, height=0.55, color=COL["rCGC"], edgecolor="white", linewidth=1)
-ax.errorbar(100 * S4.share, yy, xerr=[100 * (S4.share - S4.lo), 100 * (S4.hi - S4.share)], fmt="none",
-            ecolor=INK2, elinewidth=1, capsize=0)
-for y, v in zip(yy, S4.share):
-    if v == 0:
-        ax.text(0.5, y, "0%", va="center", color=INK2, fontsize=7.5)
-ax.set_yticks(yy, ["%s (n=%d)" % (k, n) for k, n in zip(S4.category, S4.n)])
-ax.set_xlabel("% of rCGCs in cross-genus families (95% CI)")
-ax.set_title("rCGCs by substrate category, cutoff %s" % MAIN, loc="left")
-ax.text(0, -0.30, "joint test, category differs: max %s over family/species/PTU/MOB clustering (adjusted for log size and domain types)%s"
-        % (ptxt(pj), ("; not tested (no variation): " + ", ".join(sep)) if sep else ""),
-        transform=ax.transAxes, color=INK2, fontsize=7.5)
-grid(ax, "x")
-save(fig, "bigscape_categories", S4)
-
-# Fig 5: the rCGC family network, nodes coloured by mobility
-d = mixdir(RUNS["rCGC"])
-pre = os.path.join(derived("."), "bigscape_rcgc_layout")
-py = "/home/zian/micromamba/envs/bigscape/bin/python"
-sys.stdout.flush()
-subprocess.run([py, os.path.join(REPO, "scripts/bigscape_layout.py"),
-                os.path.join(d, "mix_c%s.network" % MAIN), os.path.join(d, "mix_clustering_c%s.tsv" % MAIN),
-                pre, "5"], check=True)
-N = pd.read_csv(pre + ".nodes.csv")
-E = pd.read_csv(pre + ".edges.csv")
-N["bgc_key"] = N.bgc
-N = N.merge(C[C.type == "rCGC"][["bgc", "predicted_mobility", "label", "fam_" + MAIN]], on="bgc", how="left")
-xy = N.set_index("bgc")[["x", "y"]]
-wspan, hspan = N.x.max() - N.x.min(), N.y.max() - N.y.min()
-fig, ax = plt.subplots(figsize=(10, max(3.5, 10 * (hspan + 2) / (wspan + 2))))
-for _, e in E.iterrows():
-    (x1, y1), (x2, y2) = xy.loc[e.a].values, xy.loc[e.b].values
-    ax.plot([x1, x2], [y1, y2], color="#c2c2c2", linewidth=0.4, zorder=1)
-for m, col in MOBCOL.items():
-    s = N[N.predicted_mobility == m]
-    ax.scatter(s.x, s.y, s=16, color=col, edgecolors="white", linewidths=0.5, zorder=2,
-               label="%s (%d)" % (m, len(s)))
-Fr = F_all[(F_all.type == "rCGC") & (F_all.cut == MAIN)]
-Fm = Fr[Fr["size"] >= 5].set_index("family")
-# direct labels on the largest families only, under each family's own shape
-big_f = Fm.sort_values("size", ascending=False).head(10)
-for fam in big_f.index:
-    s = N[N["fam_" + MAIN] == fam]
-    f = Fm.loc[fam]
-    ax.text((s.x.min() + s.x.max()) / 2, s.y.min() - 0.25,
-            "%s\nn=%d, %d %s" % (f.top_label.split(";")[0].replace("_", " "), f["size"], f.n_genus,
-                                 "genus" if f.n_genus == 1 else "genera"),
-            ha="center", va="top", fontsize=6.3, color=INK, linespacing=1.1)
-n_single = int((Fr["size"] == 1).sum())
-n_small = int(Fr["size"].between(2, 4).sum())
-ax.set_title("rCGC gene-cluster families with 5+ members, cutoff %s" % MAIN, loc="left", pad=30)
-ax.text(0, 1.005, "BiG-SCAPE on core-trimmed regions. %d families, %d of %d rCGCs (%.0f%%); not drawn: %d families"
-        " of 2-4 and %d singletons.\nLabelled: the %d largest. Edges: BiG-SCAPE links within a family."
-        % (len(Fm), int(Fm["size"].sum()), int(Fr["size"].sum()), 100 * Fm["size"].sum() / Fr["size"].sum(),
-           n_small, n_single, len(big_f)), transform=ax.transAxes, color=INK2, fontsize=7.5, va="bottom")
-ax.legend(loc="lower right", title="plasmid mobility", title_fontsize=8, fontsize=8, markerscale=1.4)
-ax.set_axis_off()
-save(fig, "bigscape_rcgc_network", N.drop(columns=["bgc_key"]))
 print("\nwrote %s, %s, %s" % (derived("bigscape_clusters.csv"), derived("bigscape_families.csv"),
                               derived("bigscape_stats.csv")))

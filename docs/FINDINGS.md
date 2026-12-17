@@ -403,8 +403,8 @@ Done 2026-12-10 (`docs/PIPELINE.md` stages 1–2). Every plasmid was annotated w
     DmpG aldolase in another frame.
   - NZ_CP014797.1 `Tyramine_Dopamine`, run 1 only: the DAO gene runs off the end of the
     sequence, and Prokka does not call partial genes at sequence ends.
-- **Q1–Q3 do not change** (`scripts/run_analyses.sh run2`, unchanged code;
-  `scripts/compare_findings.py` -> `derived/run2/findings_run1_vs_run2.csv`):
+- **Q1–Q3 do not change** (`scripts/run_analyses.sh run2`, unchanged code; side by side in
+  `derived/run2/findings_run1_vs_run2.csv`):
   - **Q1:** r(rCGC/Mb, BGC/Mb) = 0.070 in both runs, and the median stratum Pearson
     0.027 in both.
   - **Q2:** size elasticity 1.39 in both, and **0 of 30** order-model terms change
@@ -725,13 +725,8 @@ The largest cross-lineage families:
   rCGCs cannot. Up-weighting shared core domains should, if anything, merge BGC families
   more readily, which works against the finding. Not verified.
 
-**Figures** (`figures/`, each png + svg + the plotted numbers as csv):
-1. `bigscape_family_sizes`: family-size distribution, rCGC vs BGC, by cutoff;
-2. `bigscape_spread`: S2, shares with bootstrap CIs and the four-scheme ORs;
-3. `bigscape_mobility`: S3;
-4. `bigscape_categories`: S4;
-5. `bigscape_rcgc_network`: the 60 rCGC families with ≥ 5 members (840 rCGCs, 56%),
-   nodes coloured by plasmid mobility.
+The figure for this section is `figures/fig_family_spread`. Every number behind it is in
+`derived/run2/bigscape_stats.csv`.
 
 ## 10. Do rCGCs sit on plasmids that can move? MOB-suite [solid: no enrichment]
 
